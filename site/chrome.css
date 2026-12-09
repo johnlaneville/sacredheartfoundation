@@ -137,3 +137,6 @@ html.nz #dd,html.nz #bar,html.nz #mega{zoom:calc(1 / var(--z,1))}
 #mm .soc-mm{gap:8px;padding:24px 0 8px}
 #mm .soc-mm a{width:44px;height:44px;padding:10px;border:1px solid rgba(255,255,255,.25);border-bottom:1px solid rgba(255,255,255,.25)}
 @media (max-width:767px){#mh .soc-m{display:none}}
+
+/* "All pages" prototype switcher hidden for client review (navigate via the header) */
+#bar{display:none!important}
