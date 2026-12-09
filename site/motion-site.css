@@ -1,0 +1,130 @@
+/* Site-wide motion for the Figma pages (app.html), matching the homepage (home/motion.css):
+   sections ease up as they arrive, headlines rise in word by word, stats count up, underlines and
+   accent bars draw in, icons draw themselves, photos drift with scroll, leaves float and dodge the
+   cursor, cards / buttons / arrow links respond on hover.
+   Every effect rests on the finished state: without motion-site.js the page looks exactly as before.
+   Uses the individual translate / scale properties so it never fights the layout's own positioning.
+   "Reduce motion" visitors and ?shot captures get none of it (motion-site.js does not start). */
+:root{--ease:cubic-bezier(.2,.8,.2,1);--draw:cubic-bezier(.6,.1,.2,1)}
+
+/* 1. reveal: fade up as it scrolls into view, staggered within a group.
+   Transitions sit on the revealed (.in) state only: hiding is instant, so a page drawn visible for a
+   moment on first load does not start fading out (which made the reveal look like nothing happened). */
+.sm [data-rv]:not(.in){opacity:0;translate:0 36px}
+.sm [data-rv].in{transition:opacity .9s var(--ease),translate .9s var(--ease);transition-delay:calc(var(--d,0) * 90ms)}
+.sm [data-rv].done{transition:translate .35s var(--ease),box-shadow .35s var(--ease),opacity .3s}
+
+/* 2. headlines rise word by word (a mask per word) */
+/* the mask reaches .32em below the line so descenders (g, p, y) and the word underline are never cut; the word starts far enough down to hide inside it */
+.sm .w{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.32em;margin-bottom:-.32em;padding-top:.06em;margin-top:-.06em}
+.sm .w>i{display:inline-block;font-style:inherit;translate:0 140%}
+.sm .in .w>i,.sm .w.in>i{translate:none;transition:translate .9s var(--ease);transition-delay:calc(var(--i,0) * 60ms + 80ms)}
+.sm [data-rise]{opacity:1!important;translate:none!important}
+
+/* 3. underlines, squiggles and accent bars draw from the left */
+.sm [data-draw]{clip-path:inset(0 100% 0 0)}
+.sm [data-draw].in{clip-path:inset(0 0 0 0);transition:clip-path 1.1s var(--draw);transition-delay:calc(var(--d,0) * 90ms + .45s)}
+
+/* 3b. the pink underline under a headline word draws left -> right once its words have risen */
+.sm .t .u{background-size:0% max(2px,.055em)}
+.sm .in .u,.sm .t.in .u,.sm .u[data-uw].in{background-size:100% max(2px,.055em);transition:background-size 1s var(--draw) .9s}
+
+/* 4. line icons draw themselves in */
+.sm [data-ink] :is(path,circle,line,polyline,rect,ellipse){stroke-dasharray:1;stroke-dashoffset:1}
+.sm [data-ink].in :is(path,circle,line,polyline,rect,ellipse){stroke-dashoffset:0;transition:stroke-dashoffset 1.6s var(--draw);transition-delay:calc(var(--d,0) * 120ms + .2s)}
+/* icons draw in once and then stay still: no re-draw on hover */
+@keyframes sm-redraw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+
+/* 5. photos drift inside their frame as the page scrolls (desktop + tablet) */
+.sm [data-px]{background-size:cover!important;background-position:50% calc(50% + var(--py,0) * 1%)!important}
+
+/* 6. leaves and petals: drift with scroll, bob while the cursor is over their section, move away from it */
+.sm [data-leaf]{translate:var(--lx,0px) calc(var(--ly,0px) + var(--ls,0px));scale:var(--lz,1);transition:translate .7s var(--ease),scale .7s var(--ease)}
+.sm [data-leaf]>svg{transform-box:fill-box;transform-origin:50% 50%}
+.sm .floating [data-leaf]:not([data-edge])>svg{animation:sm-float var(--fd,6s) ease-in-out var(--fdl,0s) infinite alternate}
+@keyframes sm-float{
+  0%  {transform:translate(0,0) rotate(0deg)}
+  50% {transform:translate(var(--fx,4px),calc(var(--fy,10px) * -1)) rotate(var(--fr,4deg))}
+  100%{transform:translate(calc(var(--fx,4px) * -.6),calc(var(--fy,10px) * .5)) rotate(calc(var(--fr,4deg) * -.7))}
+}
+
+/* 7. hover: cards lift, buttons lift, arrow links nudge their arrow */
+.sm [data-card].done:hover{translate:0 -6px;box-shadow:0 18px 40px rgba(25,39,81,.16)}
+.sm a.btn:not([data-rv]){transition:translate .2s var(--ease),box-shadow .2s var(--ease),filter .15s}
+.sm a.btn:is(.done,:not([data-rv])):hover{translate:0 -2px;box-shadow:0 8px 20px rgba(25,39,81,.18)}
+.sm .la{display:inline-block;transition:transform .3s var(--ease)}
+.sm a:hover .la,.sm a:focus-visible .la{transform:translateX(.35em)}
+
+/* 8. accordion bodies fade in when opened */
+.sm .acc.reopen:not(.closed) .acc-bd{animation:sm-fade .5s var(--ease) both}
+@keyframes sm-fade{from{opacity:0;translate:0 8px}to{opacity:1;translate:none}}
+
+/* 9. timelines: the dotted line draws downward with the scroll; each dot pops in as the line reaches it */
+.sm [data-tl-line]{clip-path:inset(0 0 calc((1 - var(--tp,0)) * 100%) 0)}
+.sm [data-tl-dot]:not(.in){scale:0;opacity:0}
+.sm [data-tl-dot].in{scale:1;opacity:1;transition:scale .55s cubic-bezier(.3,1.6,.5,1),opacity .25s}
+
+/* 10. headline underlines (like the homepage): draw left -> right once and stay.
+   Desktop uses the Figma bar ([data-ul]); below desktop the underlined words carry it (.ul). */
+@keyframes sm-ulbar{
+  0%,55%{clip-path:inset(0 0 0 0)}
+  72%{clip-path:inset(0 0 0 100%)}
+  72.01%{clip-path:inset(0 100% 0 0)}
+  92%,100%{clip-path:inset(0 0 0 0)}
+}
+@media (max-width:1279px){
+  .sm .t .ul{background-size:0% max(2px,var(--ut))}
+  .sm .in .ul,.sm .t.in .ul,.sm .ul[data-uw].in{background-size:100% max(2px,var(--ut));transition:background-size 1.1s var(--draw) .9s}
+}
+@keyframes sm-ulword{
+  0%,55%{background-size:100% max(2px,var(--ut));background-position-x:100%}
+  72%{background-size:0% max(2px,var(--ut));background-position-x:100%}
+  72.01%{background-size:0% max(2px,var(--ut));background-position-x:0%}
+  92%,100%{background-size:100% max(2px,var(--ut));background-position-x:0%}
+}
+/* underlined words set in Figma (.u) loop the same way once drawn */
+@keyframes sm-uword{
+  0%,55%{background-size:100% max(2px,.055em);background-position-x:100%}
+  72%{background-size:0% max(2px,.055em);background-position-x:100%}
+  72.01%{background-size:0% max(2px,.055em);background-position-x:0%}
+  92%,100%{background-size:100% max(2px,.055em);background-position-x:0%}
+}
+
+/* 11. big line art (outline flowers behind photos) traces itself in, like the homepage flower */
+.sm [data-trace] svg :is(path,circle,ellipse,line,polyline){stroke-dasharray:1 1;stroke-dashoffset:1}
+.sm [data-trace].in svg :is(path,circle,ellipse,line,polyline){stroke-dashoffset:0;transition:stroke-dashoffset 2.4s var(--draw) .3s}
+
+/* 12. story cards reveal like the home page's (110ms stagger) and keep its hover easing once in */
+.sm .story[data-rv].in{transition:opacity .9s var(--ease),translate .9s var(--ease),transform .25s ease,box-shadow .25s ease;transition-delay:calc(var(--d,0) * 110ms),calc(var(--d,0) * 110ms),0s,0s}
+.sm .story[data-rv].done{transition:transform .25s ease,box-shadow .25s ease}
+
+/* 13. Headline petals come in with their headline: hidden while its words are down, then fade and
+   bloom up as the word they sit on rises (spin on scroll stays on transform) */
+.sm .t:has(.w>i) .pt-at>.pt:not(.in .pt){opacity:0;scale:.35}
+.sm .in .pt-at>.pt{transition:transform .2s linear,opacity .6s var(--ease) calc(var(--pi,0) * 60ms + 200ms),scale 1.1s cubic-bezier(.3,1.35,.5,1) calc(var(--pi,0) * 60ms + 200ms)}
+
+/* 14. Trust bar icons (the icon above a stat) keep moving once drawn in, with the home page trust bar's loops
+   (motion-site.js idleIcons): hearts beat (lub-dub, rest), a heartbeat line carries a travelling pulse, the map pin
+   hops and its base squashes as it lands, the calendar's top page tears off and the check underneath draws in */
+.sm .ib-beat{transform-box:fill-box;transform-origin:50% 60%}
+.sm [data-ink].in .ib-beat{animation:ib-beat 1.6s ease-in-out calc(var(--d,0) * 120ms + 2.2s) infinite}
+.sm [data-ink].in .ib-ecg{stroke-dasharray:.28 .72;animation:ib-ecg 2.2s linear calc(var(--d,0) * 120ms + 2s) infinite}
+.sm [data-ink].in .ib-pin{transform-origin:50% 100%;animation:ib-hop 4s cubic-bezier(.3,.7,.4,1) 2.6s infinite}
+.sm [data-ink].in .ib-pinbase{transform-origin:50% 50%;animation:ib-squash 4s ease-out 2.6s infinite}
+.sm .ib-sheet{transform-box:fill-box;transform-origin:0 0}
+.sm [data-ink].in .ib-sheet{animation:ib-tearoff 6s cubic-bezier(.5,0,.6,1) calc(var(--d,0) * 120ms + 3s) infinite}
+.sm [data-ink].in .ib-backtick{animation:ib-backtick 6s ease-out calc(var(--d,0) * 120ms + 3s) infinite}
+@keyframes ib-beat{0%,45%,100%{transform:scale(1)}10%{transform:scale(1.14)}20%{transform:scale(1.02)}30%{transform:scale(1.1)}}
+@keyframes ib-ecg{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes ib-hop{0%,62%,100%{transform:translateY(0)}72%{transform:translateY(-3px)}82%{transform:translateY(0) scaleY(.94)}88%{transform:none}}
+@keyframes ib-squash{0%,62%,100%{transform:none}72%{transform:scaleX(.8)}82%{transform:scaleX(1.25)}92%{transform:none}}
+@keyframes ib-tearoff{0%,52%{transform:none;opacity:1}60%{transform:rotate(9deg) translate(.3px,.6px);opacity:1}72%{transform:rotate(34deg) translate(1.5px,7px);opacity:0}72.1%,86%{transform:none;opacity:0}96%,100%{transform:none;opacity:1}}
+@keyframes ib-backtick{0%,62%{stroke-dashoffset:1}76%,100%{stroke-dashoffset:0}}
+.sm .ib-wave1,.sm .ib-wave2{transform-box:fill-box;transform-origin:50% 100%}
+.sm [data-ink].in .ib-wave1{animation:ib-wave 3.2s cubic-bezier(.3,.7,.4,1) calc(var(--d,0) * 120ms + 2.4s) infinite}
+.sm [data-ink].in .ib-wave2{animation:ib-wave 3.2s cubic-bezier(.3,.7,.4,1) calc(var(--d,0) * 120ms + 2.58s) infinite}
+.sm .ib-tassel{transform-box:fill-box;transform-origin:50% 0}
+.sm [data-ink].in .ib-tassel{animation:ib-tassel 3.2s ease-in-out calc(var(--d,0) * 120ms + 2.4s) infinite}
+@keyframes ib-wave{0%,55%,100%{transform:none}65%{transform:translateY(-2.2px)}75%{transform:translateY(0) scaleY(.96)}82%{transform:none}}
+@keyframes ib-tassel{0%,40%,100%{transform:rotate(0)}50%{transform:rotate(-16deg)}60%{transform:rotate(11deg)}70%{transform:rotate(-6deg)}80%{transform:rotate(3deg)}90%{transform:rotate(0)}}
+@media (prefers-reduced-motion:reduce){.sm [data-ink].in :is(.ib-beat,.ib-ecg,.ib-pin,.ib-pinbase,.ib-sheet,.ib-backtick,.ib-wave1,.ib-wave2,.ib-tassel){animation:none}}

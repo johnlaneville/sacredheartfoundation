@@ -1,0 +1,139 @@
+/* Shared site chrome: the Figma header (desktop), the small-screen header + menu, nav dropdowns and the
+   prototype "All pages" switcher. Used by index.html (home) and app.html (every other page).
+   --cu is one Figma artboard unit: app.html sets --u (page width / 2240); the home page scales the whole
+   document with CSS zoom instead, so there one unit is simply 1px (html.nz). */
+:root{--navy:#192751;--magenta:#bd2196;--tan:#f6f0e6;--cream:#f6f0e6}
+#dh{--cu:var(--u,.6px)}
+html.nz #dh{--cu:1px}
+html.nz #dd,html.nz #bar,html.nz #mega{zoom:calc(1 / var(--z,1))}
+
+/* ---------- desktop: the Figma header, fixed; turns solid navy once the page scrolls ---------- */
+#dh{position:fixed;top:0;left:0;right:0;z-index:45;height:calc(132*var(--cu));pointer-events:none;
+  transition:height .3s ease,background-color .3s ease,box-shadow .3s ease}
+#dh .in{position:relative;width:calc(2240*var(--cu));max-width:100%;height:100%;margin:0 auto;transition:transform .3s ease}
+#dh a{pointer-events:auto;position:absolute;text-decoration:none}
+#dh .logo{left:calc(288*var(--cu));top:calc(38*var(--cu));width:calc(264*var(--cu));height:calc(56*var(--cu))}
+#dh .logo img{display:block;width:100%;height:100%}
+#dh .nl{top:calc(55*var(--cu));left:calc((var(--x) - 30)*var(--cu));color:var(--cream);font:500 calc(17*var(--cu))/calc(22*var(--cu)) 'DM Sans',sans-serif;white-space:nowrap}
+#dh .nl::after{content:"";position:absolute;left:0;right:0;bottom:calc(-3*var(--cu));height:max(1px,calc(2*var(--cu)));background:var(--magenta);
+  transform:scaleX(0);transform-origin:left;transition:transform .25s ease}
+#dh .nl:hover::after,#dh .nl.on::after,#dh .nl:focus-visible::after{transform:scaleX(1)}
+#dh .don{left:calc(1658.3*var(--cu));top:calc(43*var(--cu));width:calc(143.7*var(--cu));height:calc(46*var(--cu));border-radius:999px;background:var(--magenta);color:#fff;
+  display:grid;place-items:center;font:500 calc(17*var(--cu))/1 'DM Sans',sans-serif;transition:transform .2s ease,background-color .2s ease,box-shadow .2s ease}
+#dh .don,#mh .don{display:inline-flex;align-items:center;justify-content:center;gap:.45em}
+.don .dh-heart{width:1.05em;height:auto;flex:none;color:#fff;display:block;margin:0 .25em 0 -.25em}
+#dh .don:hover{background:#a51a83;transform:translateY(-2px);box-shadow:0 8px 20px rgba(0,0,0,.22)}
+#dh.band{background:var(--navy);transition:height .3s ease,box-shadow .3s ease}
+#dh.band{height:calc(84*var(--cu))}   /* inner pages: same slim bar at the top as when scrolled */
+#dh.band .in{transform:translateY(calc(-24*var(--cu)))}
+#dh.solid{height:calc(84*var(--cu));background:var(--navy);box-shadow:0 4px 20px rgba(0,0,0,.18)}
+#dh.solid .in{transform:translateY(calc(-24*var(--cu)))}
+.fh{display:none!important}   /* each page's own copy of the header (replaced by #dh) */
+
+/* ---------- small screens: sticky header + full-screen menu ---------- */
+#mh,#mm{display:none}
+@media (max-width:1279px){
+  #dh{display:none}
+  #mh{display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:40;background:var(--navy);padding:12px var(--gut,40px);min-height:64px}
+  #mh .logo{display:block;margin-right:auto}
+  #mh .logo img{display:block;height:40px;width:auto}
+  #mh .don{background:var(--magenta);color:#fff;text-decoration:none;font:600 15px/1 'DM Sans',sans-serif;padding:12px 18px;border-radius:999px}
+  #mt{background:none;border:0;color:#fff;width:44px;height:44px;display:grid;place-items:center;cursor:pointer;padding:0}
+  #mt svg{width:26px;height:26px}
+  #mm{position:fixed;inset:64px 0 0 0;z-index:39;background:var(--navy);overflow:auto;padding:8px var(--gut,40px) 40px}
+  #mm.open{display:block}
+  #mm a,#mm summary{display:block;color:#fff;text-decoration:none;font:500 18px/1.3 'DM Sans',sans-serif;padding:14px 0;border-bottom:1px solid rgba(255,255,255,.12);cursor:pointer}
+  #mm summary{list-style:none;display:flex;justify-content:space-between}
+  #mm summary::-webkit-details-marker{display:none}
+  #mm summary::after{content:'+';font-weight:400}
+  #mm details[open] summary::after{content:'–'}
+  #mm details a{font-size:16px;padding:11px 0 11px 16px;color:#d6dcf0}
+  #mm a.on{color:#f08fd6}
+  #dd,#mega{display:none!important}
+}
+@media (max-width:767px){
+  #mh{min-height:60px;padding-left:20px;padding-right:20px}
+  #mh .logo img{height:34px}
+  #mh .don{padding:10px 14px;font-size:14px}
+  #mm{inset:60px 0 0 0;padding-left:20px;padding-right:20px}
+}
+
+/* ---------- desktop nav dropdowns + prototype page switcher ---------- */
+#dd{position:fixed;z-index:50;background:#fff;border-radius:12px;box-shadow:0 12px 40px rgba(25,39,81,.18);padding:8px;min-width:240px;display:none}
+#dd a{display:block;padding:10px 14px;border-radius:8px;color:var(--navy);text-decoration:none;font:500 15px/1.3 'DM Sans',sans-serif}
+#dd a:hover,#dd a.on{background:var(--tan);color:var(--magenta)}
+#bar{position:fixed;right:16px;bottom:16px;z-index:60;font:500 14px 'DM Sans',sans-serif}
+#bar button{background:var(--navy);color:#fff;border:0;border-radius:999px;padding:12px 18px;font:inherit;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.2)}
+#list{position:absolute;right:0;bottom:56px;width:300px;max-height:70vh;overflow:auto;background:#fff;border-radius:14px;box-shadow:0 12px 40px rgba(0,0,0,.2);padding:8px;display:none}
+#list.open{display:block}
+#list h4{margin:10px 12px 4px;font:700 11px/1 'DM Sans';letter-spacing:.08em;text-transform:uppercase;color:var(--magenta)}
+#list a{display:block;padding:8px 12px;border-radius:8px;color:var(--navy);text-decoration:none}
+#list a:hover,#list a.on{background:var(--tan)}
+.shot #bar{display:none}
+
+/* Hearts beat like the home page's Donor Voices heart: lub-dub, then rest (~72 bpm), with a soft glow in the
+   heart's colour. Used by the header Donate heart and every two-leaf heart on the inner pages (.hb). */
+.don .dh-heart,.hb{transform-origin:50% 60%;animation:hb-beat 1.6s ease-in-out infinite;--hb:189,58,147}
+.don .dh-heart,.hb-w{--hb:255,255,255}
+@keyframes hb-beat{
+  0%  {transform:scale(1);   filter:drop-shadow(0 0 0 rgba(var(--hb),0))}
+  10% {transform:scale(1.22);filter:drop-shadow(0 0 10px rgba(var(--hb),.55))}
+  20% {transform:scale(1.02);filter:drop-shadow(0 0 2px rgba(var(--hb),.15))}
+  30% {transform:scale(1.16);filter:drop-shadow(0 0 8px rgba(var(--hb),.45))}
+  45%,100%{transform:scale(1);filter:drop-shadow(0 0 0 rgba(var(--hb),0))}
+}
+@media (prefers-reduced-motion:reduce){.don .dh-heart,.hb{animation:none}}
+
+/* ---------- desktop megamenu (full-width panel under the header) ---------- */
+#dh.mg{background:var(--navy)}
+#dh .nl.mg-open::after{transform:scaleX(1)}
+#mega{position:fixed;left:0;right:0;z-index:44;background:var(--cream);box-shadow:0 24px 50px rgba(25,39,81,.22);
+  opacity:0;visibility:hidden;transform:translateY(-8px);transition:opacity .22s ease,transform .22s ease,visibility 0s linear .22s;
+  font-family:'DM Sans',sans-serif;color:#1d284d;max-height:calc(100vh - 60px);overflow:auto}
+#mega.open{opacity:1;visibility:visible;transform:none;transition:opacity .22s ease,transform .22s ease}
+#mega .mg-in{display:grid;gap:min(3.2vw,48px);padding:min(3.2vw,46px) 12.86% min(3.4vw,50px)}
+#mega .mg-a{grid-template-columns:minmax(220px,24%) 1fr}
+#mega .mg-c{grid-template-columns:minmax(220px,24%) 1fr 1fr minmax(260px,27%);padding-left:max(3.5%,min(12.86%,calc((100% - 1300px)/2)));padding-right:max(3.5%,min(12.86%,calc((100% - 1300px)/2)))}
+#mega .mg-c.mg-c3{grid-template-columns:minmax(200px,19%) 1fr .8fr 1.45fr minmax(250px,21%);gap:min(2.4vw,36px);padding-left:max(3.5%,min(12.86%,calc((100% - 1300px)/2)));padding-right:max(3.5%,min(12.86%,calc((100% - 1300px)/2)))}
+#mega .mg-eb{font:700 12px/1.2 'DM Sans',sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--magenta)}
+#mega .mg-h{font:500 clamp(28px,2.5vw,38px)/1.05 'Cormorant Garamond',serif;color:#29439c;margin:10px 0 14px}
+#mega .mg-p{font-size:15px;line-height:1.55;margin:0}
+#mega .mg-all{display:inline-flex;gap:8px;align-items:center;margin-top:18px;font-weight:700;font-size:14px;color:#29439c;text-decoration:none;border-bottom:2px solid var(--magenta);padding-bottom:3px}
+#mega .mg-ar{width:18px;height:18px;flex:none}
+/* option A: photo cards */
+#mega .mg-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;align-content:start}
+#mega .mg-card{position:relative;border-radius:18px;overflow:hidden;background:#cfd8e6 center/cover no-repeat;aspect-ratio:4/3;display:flex;align-items:flex-end;padding:14px;text-decoration:none;
+  transition:transform .25s ease,box-shadow .25s ease}
+#mega .mg-n6 .mg-card{aspect-ratio:3/2;padding:10px}
+#mega .mg-n6 .mg-pill{padding:9px 12px;font-size:14px}
+#mega .mg-card.fit{background-color:#e6f0fa;background-size:72% auto;background-position:50% 30%}
+#mega .mg-card:hover,#mega .mg-card:focus-visible{transform:translateY(-3px);box-shadow:0 14px 30px rgba(25,39,81,.18)}
+#mega .mg-pill{background:#fff;border-radius:12px;padding:12px 14px;width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px;
+  font-weight:500;font-size:15px;line-height:1.25;color:#29439c;box-shadow:0 6px 18px rgba(25,39,81,.12);transition:background-color .2s ease,color .2s ease}
+#mega .mg-card:hover .mg-pill,#mega .mg-card:focus-visible .mg-pill,#mega .mg-card.on .mg-pill{background:var(--magenta);color:#fff}
+/* option C: link columns + featured card */
+#mega .mg-ch{font:700 12px/1.2 'DM Sans',sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#6b7393;margin:4px 0 10px}
+#mega .mg-col a{display:block;color:#29439c;text-decoration:none;font-size:16px;line-height:1.3;padding:10px 0;border-bottom:1px solid rgba(41,67,156,.14);transition:color .2s ease,padding-left .2s ease}
+#mega .mg-col a:hover,#mega .mg-col a:focus-visible,#mega .mg-col a.on{color:var(--magenta);padding-left:6px}
+#mega .mg-feat{border-radius:18px;overflow:hidden;background:var(--navy);color:#fff;display:flex;flex-direction:column;text-decoration:none;align-self:start;transition:transform .25s ease,box-shadow .25s ease}
+#mega .mg-feat:hover,#mega .mg-feat:focus-visible{transform:translateY(-3px);box-shadow:0 14px 30px rgba(25,39,81,.25)}
+#mega .mg-fimg{display:block;aspect-ratio:16/9;background:center/cover no-repeat}
+#mega .mg-fb{display:block;padding:16px 20px 20px}
+#mega .mg-fb .mg-eb{color:#f3a6dc}
+#mega .mg-fh{display:block;font:500 26px/1.1 'Cormorant Garamond',serif;margin:6px 0}
+#mega .mg-fp{display:block;font-size:14px;line-height:1.5;opacity:.9}
+#mega .mg-btn{display:inline-block;margin-top:12px;background:var(--magenta);border-radius:99px;padding:9px 18px;font-size:14px;font-weight:500}
+@media (prefers-reduced-motion:reduce){#mega,#mega *{transition:none!important}}
+
+/* social icons after Donate (desktop: Figma units; tablet: in the bar; phone: at the foot of the open menu) */
+.soc{display:flex;align-items:center}
+.soc a{color:var(--cream);display:grid;place-items:center;border-radius:50%;transition:color .2s ease,background-color .2s ease,transform .2s ease}
+.soc a:hover,.soc a:focus-visible{color:#fff;background:rgba(255,255,255,.14);transform:translateY(-1px)}
+.soc svg{display:block;width:100%;height:100%}
+#dh .soc-d{position:absolute;left:calc(1827*var(--cu));top:calc(43*var(--cu));height:calc(46*var(--cu));gap:calc(6*var(--cu))}
+#dh .soc-d a{position:static;pointer-events:auto;width:calc(40*var(--cu));height:calc(40*var(--cu));padding:calc(9*var(--cu))}
+#mh .soc-m{gap:2px}
+#mh .soc-m a{width:36px;height:36px;padding:8px}
+#mm .soc-mm{gap:8px;padding:24px 0 8px}
+#mm .soc-mm a{width:44px;height:44px;padding:10px;border:1px solid rgba(255,255,255,.25);border-bottom:1px solid rgba(255,255,255,.25)}
+@media (max-width:767px){#mh .soc-m{display:none}}

@@ -1,0 +1,11 @@
+# Local backups made while editing
+*.before-*
+*.before-*/
+img.before-*/
+site/img.before-*/
+# Old packaged download
+deploy/
+# Local tool settings / OS files
+.claude/
+.DS_Store
+*.zip

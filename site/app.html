@@ -1,0 +1,1906 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sacred Heart Foundation — Prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,500&family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&family=Google+Sans+Flex:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* Pages come from tools/render.rb. Each node carries its Figma box as --x --y --w --h (2240px artboard units).
+   Desktop (>=1280px): absolute positions scaled by --u = page width / 2240, matching Figma.
+   Tablet (768-1279px) and phone (<768px): the same DOM laid out as flex/grid flow. */
+@property --x{syntax:'<number>';inherits:false;initial-value:0}
+@property --y{syntax:'<number>';inherits:false;initial-value:0}
+@property --w{syntax:'<number>';inherits:false;initial-value:0}
+@property --h{syntax:'<number>';inherits:false;initial-value:0}
+@property --g{syntax:'<number>';inherits:false;initial-value:0}
+@property --ml{syntax:'<number>';inherits:false;initial-value:0}
+@property --mr{syntax:'<number>';inherits:false;initial-value:0}
+@property --pt{syntax:'<number>';inherits:false;initial-value:0}
+@property --pr{syntax:'<number>';inherits:false;initial-value:0}
+@property --pb{syntax:'<number>';inherits:false;initial-value:0}
+@property --pl{syntax:'<number>';inherits:false;initial-value:0}
+@property --fw{syntax:'<number>';inherits:false;initial-value:0}
+@property --gx{syntax:'<number>';inherits:false;initial-value:0}
+@property --gy{syntax:'<number>';inherits:false;initial-value:0}
+@property --cw{syntax:'<number>';inherits:false;initial-value:300}
+:root{color-scheme:light;--u:0.6px;--s:var(--u);--navy:#192751;--magenta:#bd2196;--tan:#f6f0e6}
+*{box-sizing:border-box}
+html,body{margin:0;background:#e9e4da}
+body{font-family:'DM Sans',sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden;color:var(--navy)}
+#app{position:relative;isolation:isolate;max-width:2240px;margin:0 auto;background:#fff;box-shadow:0 0 40px rgba(0,0,0,.08)}
+
+/* ---------- desktop: Figma artboard ---------- */
+.pg{position:relative;width:100%;height:calc(var(--u)*var(--h));overflow:hidden;overflow:clip}
+.n{position:absolute;display:block;margin:0;left:calc(var(--u)*var(--x));top:calc(var(--u)*var(--y));width:calc(var(--u)*var(--w));height:calc(var(--u)*var(--h))}
+/* Headline petals: each sits on the word it overlaps in the design (sized and offset in em, so it stays on that
+   letter at every width) behind the text, and turns with the scroll as on the home page (motion-site.js) */
+.t:has(.pt-at){isolation:isolate}
+h1.form-h{margin:0}
+.img.layer,.im.layer{background-size:100% 100%!important;background-position:0 0!important}
+a.pill-link{display:block;border-radius:999px;color:inherit;text-decoration:none;cursor:pointer;transition:translate .2s var(--ease,ease),box-shadow .2s var(--ease,ease),filter .15s}
+a.pill-link:hover,a.pill-link:focus-visible{translate:0 -2px;box-shadow:0 8px 20px rgba(25,39,81,.18);filter:brightness(1.04)}
+a.pill-link:active{translate:0 1px}
+.sm [data-card]:has(a.pill-link):hover{translate:none!important;box-shadow:none!important}
+a.pill-link .pl-chev{transition:transform .3s var(--ease,ease)}
+a.pill-link:hover .pl-chev,a.pill-link:focus-visible .pl-chev{transform:translateX(.35em)}
+@media (max-width:1279px){
+  a.pill-link{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;align-self:stretch!important;width:auto!important;max-width:none!important;min-height:52px!important;height:auto!important;padding:8px 20px 8px 10px!important;margin-left:0!important;margin-right:0!important;box-sizing:border-box}
+  a.pill-link>.ri{flex:1 1 100%!important;min-width:0;width:100%!important;justify-content:flex-start!important;margin:0!important;gap:12px!important;align-items:center!important;align-self:center!important}
+  a.pill-link>.ri>:first-child:not(.t){flex:none!important;margin:0!important}
+  a.pill-link:not(:has(>.ri>:first-child:not(.t))){padding-left:20px!important}
+  a.pill-link>.ri>.t:not(.pl-chev){flex:0 1 auto!important;min-width:0;margin:0!important;line-height:1.3!important;white-space:nowrap!important;overflow:hidden!important;height:auto!important}
+  a.pill-link>.ri>.t:not(.pl-chev) *{white-space:nowrap!important}
+  a.pill-link .pl-chev{margin:0 0 0 auto!important;padding-left:8px;line-height:1!important;height:auto!important;flex:none!important;align-self:center!important}
+  a.pill-link .pl-chev,a.pill-link .pl-chev span{font-size:24px!important;line-height:1!important}
+  a.pill-link+a.pill-link{margin-top:10px!important}
+  /* a pill wider than its column wraps its label instead of losing its side padding */
+  a.btn.pill{box-sizing:border-box;max-width:100%!important;min-width:0!important}
+  a.btn.pill .t{min-width:0!important;max-width:100%!important;white-space:normal!important;text-align:center!important;text-wrap:balance}
+  a.pill-link,a.pill-link>.bgl{border-radius:999px!important}
+  a.pill-link>.ri>:first-child:not(.t){width:30px!important;height:30px!important;min-width:30px!important;border-radius:50%}
+  a.pill-link>.ri>.sq>.sv{position:absolute!important;left:50%!important;top:50%!important;width:56%!important;height:56%!important;margin:0!important;transform:translate(-50%,-50%)}
+  a.pill-link>.ri>.t:not(.pl-chev),a.pill-link>.ri>.t:not(.pl-chev) span{font-size:var(--plfs,15px)!important;line-height:1.3!important}
+}
+/* Individual Giving contact card: Bailey's headshot uses the sharper Foundation Team photo, fills its frame edge to edge, no fill behind */
+.cfr:has(>.bgl.img[style*="311-1237"]){background:none!important}
+.cfr>.bgl.img[style*="311-1237"]{background-image:url('img/I128-118_128-99_115-3.jpg')!important;left:0!important;top:0!important;width:100%!important;height:100%!important;background-size:cover!important;background-position:50% calc(30% + var(--py,0) * .25%)!important}
+/* DAF Direct embed (Individual Giving): clickable stand-in for the third-party widget, sized like the screenshot it replaces */
+.daf{container-type:inline-size;background:none;box-sizing:border-box;font-family:Arial,Helvetica,sans-serif;color:#222;overflow:hidden}
+.daf-w{position:relative;height:100%;display:flex;flex-direction:column;padding:6cqw 6.5cqw 5cqw;box-sizing:border-box;background:#fff;border:1.4cqw solid #e2e2e2;overflow:hidden}
+.daf-logo{width:74cqw;aspect-ratio:335/146;margin:0 auto;background:url('img/311-1214.webp') 43.1% 12% / 134.6% auto no-repeat}
+.daf-what{text-align:right;margin-top:9cqw}
+.daf-link{font:inherit;font-size:4.6cqw;color:#3a6b9c;text-decoration:underline;background:none;border:0;padding:0;cursor:pointer}
+.daf-link:hover{color:#1d4a76}
+.daf-rule{border:0;border-top:.6cqw dotted #b9b9b9;margin:3.5cqw 0 3cqw}
+.daf label,.daf .daf-lb{display:block;font-size:5.4cqw;color:#3a6b9c;margin:2.6cqw 0 1cqw}
+.daf select,.daf input{font:inherit;font-size:3.6cqw;color:#222;box-sizing:border-box;border:.3cqw solid #aaa;background:#fff;height:7.6cqw;padding:0 1.6cqw;width:100%;outline:none}
+.daf select{border-radius:1.4cqw;cursor:pointer}
+.daf input:focus,.daf select:focus{border-color:#3a6b9c;box-shadow:0 0 0 .6cqw rgba(58,107,156,.2)}
+.daf-row{display:flex;align-items:flex-end;justify-content:space-between;gap:4cqw}
+.daf-amt{position:relative;width:24cqw}.daf-amt span{position:absolute;left:1.6cqw;top:50%;transform:translateY(-50%);font-size:3.6cqw;pointer-events:none}
+.daf-amt input{padding-left:4.4cqw}
+.daf-amt.bad input{border-color:#c0392b;box-shadow:0 0 0 .6cqw rgba(192,57,43,.15)}
+.daf-btn{font:inherit;font-weight:700;font-size:3.6cqw;letter-spacing:.02em;color:#fff;border:0;border-radius:999px;padding:2.3cqw 5.4cqw;cursor:pointer;background:linear-gradient(#336c9b,#173f63);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 .5cqw 1cqw rgba(0,0,0,.2);transition:filter .2s,translate .2s}
+.daf-btn:hover{filter:brightness(1.12);translate:0 -1px}.daf-btn:active{translate:0 1px}
+.daf-btn.ghost-b{background:#fff;color:#3a6b9c;border:.3cqw solid #3a6b9c;box-shadow:none}
+.daf-err{color:#c0392b;font-size:3.4cqw;margin:2cqw 0 0;min-height:4cqw}
+.daf-step{font-size:3.9cqw;line-height:1.45}
+.daf-step h4{font-size:5.4cqw;font-weight:400;color:#3a6b9c;margin:1cqw 0 2.6cqw}
+.daf-step dl{margin:0 0 4cqw;display:grid;grid-template-columns:auto 1fr;gap:1.4cqw 3cqw}.daf-step dt{color:#666}.daf-step dd{margin:0;font-weight:700;word-break:break-word}
+.daf-acts{display:flex;gap:3cqw;justify-content:flex-end;flex-wrap:wrap}
+.daf-note{background:#f3f7fb;border-left:1cqw solid #3a6b9c;padding:3cqw;margin:0 0 4cqw;font-size:3.6cqw}
+.daf-info{position:absolute;inset:0;background:rgba(255,255,255,.97);padding:7cqw 6.5cqw;font-size:3.8cqw;line-height:1.5;display:flex;flex-direction:column;gap:3cqw;opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s;z-index:2}
+.daf-info.on{opacity:1;visibility:visible}.daf-info h4{margin:0;font-size:5.4cqw;font-weight:400;color:#3a6b9c}.daf-info p{margin:0}
+.daf-x{position:absolute;right:4cqw;top:3cqw;font-size:7cqw;line-height:1;background:none;border:0;color:#666;cursor:pointer}
+.daf [hidden]{display:none!important}
+.daf-fade{animation:dafIn .3s ease}@keyframes dafIn{from{opacity:0;translate:0 1.5cqw}to{opacity:1;translate:none}}
+@media (max-width:767px){.daf select,.daf input,.daf-amt span{font-size:16px}.daf select,.daf input{height:38px}.daf-amt{width:34cqw}.daf-amt input{padding-left:20px}}
+/* partner logo grids (HeART to HeART): heading full width, logo cards in a 2-up grid, 1-up on phones */
+@media (max-width:1279px){.partners>.rs{display:grid!important;grid-template-columns:1fr 1fr;gap:clamp(16px,3vw,24px)!important;align-items:stretch}.partners>.rs>.st{grid-column:1/-1;margin:0!important;max-width:none!important}.partners .t.nw{white-space:normal!important;width:auto!important}.partners>.rs>.n.c{position:relative!important;width:auto!important;max-width:none!important;min-width:0!important;height:auto!important;aspect-ratio:505.5/255.7;margin:0!important;padding:0!important;align-self:stretch!important}.partners>.rs>.n.c>.img{position:absolute!important;inset:10% 9%!important;background-size:contain!important;background-position:50% 50%!important;width:auto!important;height:auto!important;margin:0!important}}
+@media (max-width:600px){.partners>.rs{grid-template-columns:1fr}}
+/* Planned Giving > For Professional Advisors: paragraph and button line up under the heading below desktop */
+@media (max-width:1279px){.pro-adv>.t:not(.one){margin-left:0!important;margin-top:clamp(14px,2vw,20px)!important}.pro-adv>.btn{margin-left:0!important;margin-top:clamp(20px,3vw,28px)!important}}
+/* Foundation Team quote (photo removed): mark overlaps the card top-left like desktop; divider clear of the text */
+@media (max-width:1279px){.rs:has(>.ftq-mark){position:relative;z-index:3;margin-bottom:calc(-1 * clamp(16px,2.6vw,22px))!important;padding-left:clamp(20px,3vw,32px)!important}.ftq-card{z-index:1!important;margin-top:0!important;padding-top:clamp(36px,5vw,48px)!important;padding-bottom:clamp(20px,3vw,28px)!important}.ftq-card>.st>.fx{margin-top:14px!important;margin-bottom:10px!important}}
+@media (max-width:1279px){.daf{height:auto!important;min-height:0!important;aspect-ratio:auto!important;width:100%!important;max-width:451px!important;margin-left:auto!important;margin-right:auto!important;align-self:center!important}.daf-w{height:auto}}
+.tot-in{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.35em;text-align:center;color:#fff;padding:8%}
+.tot-k{font-family:'DM Sans',sans-serif;font-weight:700;letter-spacing:.16em;text-transform:uppercase;font-size:clamp(10px,calc(var(--u,1px)*15),14px);opacity:.85}
+.tot-h{font-family:'Cormorant Garamond',serif;font-weight:500;line-height:1;font-size:clamp(26px,calc(var(--u,1px)*64),56px)}
+@media (max-width:1279px){.vt{position:relative!important;padding:0!important}.vt>.img.full{position:absolute!important;margin:0!important;left:calc(var(--x) / var(--pw) * 100%)!important;top:calc(var(--y) / var(--ph) * 100%)!important;width:calc(var(--w) / var(--pw) * 100%)!important;height:calc(var(--h) / var(--ph) * 100%)!important;background-size:contain!important;background-position:50% 50%!important}.tot-h{font-size:clamp(20px,4.2vw,40px)}.tot-k{font-size:clamp(9px,1.5vw,12px)}}
+.leaf-float{animation:leafFloat 6.9s ease-in-out infinite;animation-delay:var(--fd,0s);transform-origin:50% 70%;transition:translate .6s cubic-bezier(.2,.7,.3,1),rotate .6s cubic-bezier(.2,.7,.3,1)}
+@keyframes leafFloat{0%,100%{transform:translate(0,0) rotate(calc(var(--fr,1) * -6deg))}25%{transform:translate(calc(var(--fr,1) * 6px),-10.5px) rotate(0deg)}50%{transform:translate(0,-16.5px) rotate(calc(var(--fr,1) * 6deg))}75%{transform:translate(calc(var(--fr,1) * -6px),-7.5px) rotate(0deg)}}
+@media (prefers-reduced-motion:reduce){.leaf-float{animation:none;translate:none!important;rotate:none!important}}
+@media (max-width:1279px){
+ .mask-box .img>.n.sv{display:block!important;position:absolute!important;margin:0!important;left:calc(var(--x) / var(--iw) * 100%)!important;top:calc(var(--y) / var(--ih) * 100%)!important;width:calc(var(--w) / var(--iw) * 100%)!important;height:calc(var(--h) / var(--ih) * 100%)!important}
+ .mask-rg{display:flex!important;flex-direction:column!important;gap:calc(var(--s)*48)!important}
+ .mask-box{position:relative!important;aspect-ratio:calc(var(--w) / var(--h));height:auto!important;padding:0!important;width:100%!important;max-width:560px!important;align-self:center!important}
+ .mask-box>.mask-in{position:absolute!important;margin:0!important;left:calc(var(--x) / var(--pw) * 100%)!important;top:calc(var(--y) / var(--ph) * 100%)!important;width:calc(var(--w) / var(--pw) * 100%)!important;height:calc(var(--h) / var(--ph) * 100%)!important;padding:0!important}
+ .mask-box>.mask-in>.n{position:absolute!important;margin:0!important;left:calc(var(--x) / var(--gw) * 100%);top:calc(var(--y) / var(--gh) * 100%);width:calc(var(--w) / var(--gw) * 100%)!important;height:calc(var(--h) / var(--gh) * 100%)!important;background-size:cover!important;aspect-ratio:auto!important}
+}.dm-std,.dm-std span{font-variation-settings:'opsz' 14!important}
+.sway{animation:sway 4.5s ease-in-out infinite alternate;transform-origin:50% 50%}
+@keyframes sway{from{rotate:-7deg}to{rotate:7deg}}
+@media (prefers-reduced-motion:reduce){.sway{animation:none}}
+.ftr *,.ftr{animation:none!important}
+.ftr .img:has(>a.ftr-home){position:relative}.ftr a.ftr-home{position:absolute;inset:0}
+.ftr a.lk{text-decoration:none}.ftr a.lk:hover span{color:#fff!important;text-decoration:underline}
+.no-rv{opacity:1!important;translate:none!important;transform:none!important}
+/* Shop for a Cause shirt: crop off the BONFIRE logo strip baked into the top of the photo; keep the shirt and badge whole */
+.img[style*="367-896"]{box-sizing:border-box;padding-bottom:7.5%!important;background-origin:content-box!important;background-clip:border-box!important;background-size:auto 111.8%!important;background-position:50% 100%!important}
+.qcard .q-photo>.bgl{left:0!important;top:0!important;width:100%!important;height:100%!important;background-position:50% calc(25% + var(--py,0) * .25%)!important}
+@media (max-width:1279px){.sec>h1.form-h{margin:0 0 clamp(28px,5vw,48px)!important;width:auto!important}.sec>h1.form-h+.n.c{margin-top:0!important}}
+/* a full-width photo drawn as an SVG (Who We Are, Areas We Serve): on phones crop it to the 3:2 rounded frame the page's other photos use */
+@media (max-width:767px){.n.sv.svph{aspect-ratio:3/2;height:auto!important;border-radius:calc(var(--s)*25);overflow:hidden}.n.sv.svph>svg{display:block;width:100%;height:100%}}
+/* below desktop the copy reflows closer under the headline: put the petal behind all the text of the headline's box, not just the headline */
+@media (max-width:1279px){.t:has(.pt-at){isolation:auto;z-index:auto!important}.pt-host{isolation:isolate}}
+.pt-at{position:relative}
+.t .pt-at>.pt{position:absolute!important;left:var(--pt-l)!important;top:var(--pt-t)!important;right:auto!important;bottom:auto!important;width:var(--pt-w)!important;height:var(--pt-h)!important;min-width:0!important;max-width:none!important;margin:0!important;padding:0!important;display:block!important;visibility:visible!important;z-index:-1!important;pointer-events:none;transform:rotate(var(--spin,0deg)) scale(var(--psc,1));transform-origin:50% 50%;transition:transform .2s linear}
+.t .pt-at>.pt>svg{display:block;width:100%;height:100%}
+/* Share Your Story: the home page's leaf photo and petal (index.html .share + home/motion.css) */
+.shy-photo{border-radius:calc(var(--u)*380) 0 calc(var(--u)*380) 0;overflow:hidden;background:none!important;transform:scale(var(--leaf-scale,1)) rotate(var(--leaf-rot,0deg));transform-origin:30% 70%;transition:transform .15s linear}
+.shy-photo img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 25%;transform:scale(calc(2 - var(--leaf-scale,1)));transition:transform .15s linear}
+.shy-petal{pointer-events:none}
+.shy-petal img{display:block;width:100%;height:auto;transform:scaleX(-1) rotate(45deg)}
+.shy-copy{transform:none!important;opacity:1!important}
+@media (max-width:1279px){
+  .shy .shy-photo{width:100%!important;max-width:420px!important;height:auto!important;aspect-ratio:1!important;border-radius:62.7% 0 62.7% 0/62.7% 0 62.7% 0!important;min-height:0!important}
+}
+/* Story cards: the home page's Our Stories card (index.html .story + home/motion.css), sized in its design px.
+   --k is one design px: the page scale on desktop, a real px below it, as on the home page */
+.story{--k:var(--u);--cr:#f6f0e6;display:flex!important;flex-direction:column;height:auto!important;border-radius:calc(var(--k)*24);overflow:hidden;background:var(--cr);text-align:left;color:#29439c;text-decoration:none;padding:0!important;transition:transform .25s ease,box-shadow .25s ease}
+.story:hover,.story:focus-visible{transform:translateY(calc(var(--k)*-4));box-shadow:0 calc(var(--k)*14) calc(var(--k)*32) rgba(25,39,81,.14)}
+.story .ph{aspect-ratio:558/386;flex:none;overflow:hidden}
+.story .ph img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .8s cubic-bezier(.2,.8,.2,1)}
+.story:hover .ph img,.story:focus-visible .ph img{transform:scale(1.07)}
+.story .body{position:relative;z-index:1;padding:calc(var(--k)*27) calc(var(--k)*29) calc(var(--k)*40);display:flex;flex-direction:column;gap:calc(var(--k)*27)}
+.story .body::before{content:"";position:absolute;left:0;right:0;top:calc(var(--k)*-2);height:calc(var(--k)*3);background:var(--cr)}
+.story .tab{position:absolute;left:0;top:calc(var(--k)*-49);height:calc(var(--k)*51);width:52%;background:var(--cr);border-top-right-radius:calc(var(--k)*24);padding:calc(var(--k)*28) 0 0 calc(var(--k)*29);font-family:'DM Sans',sans-serif;font-weight:500;font-size:calc(var(--k)*16);line-height:1.25;color:#bd2196;white-space:nowrap;transition:width .45s cubic-bezier(.2,.8,.2,1)}
+.story .tab::after{content:"";position:absolute;right:calc(var(--k)*-24.5);bottom:calc(var(--k)*2);width:calc(var(--k)*25);height:calc(var(--k)*25);background:radial-gradient(circle at 100% 0,transparent calc(var(--k)*23.5),var(--cr) calc(var(--k)*24.2))}
+.story:hover .tab,.story:focus-visible .tab{width:60%}
+.story .tab .arr{display:inline-block;transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+.story:hover .tab .arr,.story:focus-visible .tab .arr{transform:translateX(calc(var(--k)*6))}
+.story h3{margin:0;font-family:'Cormorant Garamond',serif;font-weight:500;font-size:calc(var(--k)*32);line-height:1.1;color:#29439c}
+.story p{margin:0;font-family:'DM Sans',sans-serif;font-size:calc(var(--k)*17);line-height:1.45;color:#29439c}
+.story:focus-visible{outline:3px solid #bd2196;outline-offset:3px}
+@media (max-width:1279px){
+  .story{--k:1px;position:relative!important;inset:auto!important;width:auto!important;min-width:0!important;margin:0!important}
+  .story .body{padding-bottom:30px;gap:14px}
+  .rg:has(>.story){display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:24px!important;align-items:start}
+  .rg>.story.fill-last{grid-column:auto!important}
+  .rg>.story:last-child:nth-child(odd){grid-column:1/-1!important;justify-self:center;width:calc(50% - 12px)!important}
+}
+@media (max-width:640px){.rg>.story:last-child:nth-child(odd){grid-column:auto!important;width:auto!important;justify-self:stretch}}
+@media (max-width:640px){
+  .rg:has(>.story){grid-template-columns:minmax(0,1fr)!important}
+}
+.st,.ri,.rg,.rs,.spon-logos,.rgm{display:contents}
+.img{background-position:center;background-size:100% 100%;background-repeat:no-repeat}
+.t{height:auto;min-height:calc(var(--u)*var(--h));white-space:pre-wrap;font-size:calc(var(--u)*var(--fs));overflow-wrap:break-word}
+.t span{font-size:calc(var(--u)*var(--fs));font-variation-settings:'opsz' var(--op)}
+.t.one{white-space:pre}
+.para:not(:last-child){margin-bottom:calc(var(--s)*var(--pg))}
+.para.li{position:relative;padding-left:1.1em}
+.para.li::before{content:'•';position:absolute;left:.25em}
+.t.vc,.t.vb{display:flex;flex-direction:column;justify-content:center}
+.t.vb{justify-content:flex-end}
+.n svg{display:block}
+a.n{text-decoration:none;color:inherit;cursor:pointer}
+a.lk:hover span{text-decoration:underline;text-underline-offset:.15em}
+a.btn{transition:filter .15s,transform .15s}
+a.btn:hover{filter:brightness(1.08)}
+a.btn:active{transform:translateY(1px)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--magenta);outline-offset:2px}
+[data-menu]{cursor:pointer}
+.acc-hd,.acc-tg{cursor:pointer;user-select:none}
+/* select fields drawn in Figma (placeholder "Select…" + ▾ + option list): a real dropdown, closed until clicked */
+.sel{cursor:pointer;overflow:visible!important}
+.sel.open{z-index:60!important}
+.sel .sel-src{display:none!important}
+.sel .sel-ar{transition:rotate .2s ease}
+.sel.open .sel-ar{rotate:180deg}
+.sel:focus-visible{outline:3px solid var(--magenta);outline-offset:2px}
+.sel-pop{position:absolute;left:0;right:0;top:calc(100% + var(--s)*8);background:#fff;border-radius:calc(var(--s)*12);box-shadow:inset 0 0 0 calc(var(--s)*2) #c9d5e8,0 12px 32px rgba(25,39,81,.14);padding:calc(var(--s)*8) 0;display:none;max-height:min(60vh,calc(var(--s)*440));overflow:auto;cursor:default}
+.sel.open .sel-pop{display:block}
+.sel-op{display:block;width:100%;text-align:left;border:0;background:none;color:#192751;padding:calc(var(--s)*10) calc(var(--s)*24);cursor:pointer;font:inherit}
+.sel-op span{line-height:1.4!important}
+.sel-op:hover,.sel-op:focus-visible{background:#eef2f9;outline:none}
+.sel-op[aria-selected="true"]{font-weight:700}
+.sel-op[aria-selected="true"] span{font-weight:700!important}
+/* underlined word in a headline: the site's pink underline (follows the words onto a second line) */
+.t .u{background:linear-gradient(var(--uc,var(--magenta)),var(--uc,var(--magenta))) 0 calc(100% - .06em)/100% max(2px,.055em) no-repeat;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.acc.closed .acc-bd{display:none!important}
+/* tablet + phone: when a text | image row stacks, the image goes on top */
+.rs>.imtop{order:-1}
+/* tablet + phone: photos fill their column (logos, icons and small graphics keep their size) */
+@media (max-width:1279px){
+  .qcard{--qpw:clamp(180px,30vw,300px);position:relative;display:block!important;padding:0!important;align-self:stretch!important;width:auto!important;max-width:none!important;margin-left:0!important;margin-right:0!important}
+  .qcard .st,.qcard .rs,.qcard .ri{display:contents!important}
+  /* the quote card always takes a full row of its own below desktop (between ~1100 and 1279 it used to squeeze in beside the copy) */
+  .rs>.qcard{flex:1 1 100%!important;min-width:100%!important}
+  .qcard>.n,.qcard .q-text,.qcard .q-photo,.qcard .q-mark{margin:0!important;max-width:none!important}
+  .qcard .q-mark{position:relative;z-index:3;display:block;width:clamp(40px,7vw,60px)!important;height:auto!important;aspect-ratio:69/62;margin-left:clamp(20px,4vw,40px)!important;margin-bottom:calc(clamp(40px,7vw,60px) * -.45)!important}
+  .qcard .q-text{position:relative;z-index:1;width:auto!important;padding-top:clamp(28px,5vw,44px)!important}
+  .qcard .q-photo{position:absolute;z-index:2;right:clamp(12px,3vw,32px);top:calc(clamp(40px,7vw,60px) * .2);width:var(--qpw)!important;min-width:0!important;max-width:none!important;height:calc(100% + 8px)!important;overflow:hidden}
+  .qcard .q-photo>.im,.qcard .q-photo>.img{position:absolute!important;inset:0;width:100%!important;height:100%!important;margin:0!important;background-size:cover!important;background-position:50% 30%!important}
+  .qcard .q-text{padding-right:calc(var(--qpw) + clamp(12px,3vw,32px) + clamp(24px,4vw,48px))!important;flex-direction:column!important;align-items:flex-start!important}
+  .qcard .q-text .t{width:auto!important;max-width:100%!important;margin-left:0!important;margin-right:0!important}
+  .t .ul{background:linear-gradient(var(--uc),var(--uc)) no-repeat;background-position:0 calc(100% - .02em);background-size:100% max(2px,var(--ut));-webkit-box-decoration-break:clone;box-decoration-break:clone}
+  .rg.spons{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:36px 24px!important;align-items:end;align-self:stretch;margin-top:12px!important;margin-bottom:40px!important}
+  .spon{display:flex!important;flex-direction:column;gap:6px;min-width:0}
+  .spon>.n{margin:0!important;width:auto!important;max-width:none!important;align-self:stretch!important}
+  .spon>.n.c{margin-top:8px!important}
+  .spon-multi{grid-column:1/-1}
+  .rg.spons>.spon:not(.spon-multi){justify-content:space-between!important}
+  .spon-logos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;margin-top:8px}
+  .spon-logos>.n{margin:0!important;width:auto!important;max-width:none!important}
+  .tl-list{display:flex!important;flex-direction:column;gap:12px;align-self:stretch;margin-top:0!important}
+  .tl-pic{margin-top:28px!important;margin-bottom:20px!important;width:auto!important;max-width:none!important;height:auto!important;aspect-ratio:calc(var(--w) / var(--h));align-self:stretch!important;margin-left:0!important;margin-right:0!important}
+  .tl-list>.n.c{margin-top:0!important;margin-bottom:0!important;width:auto!important;max-width:none!important;align-self:stretch!important;margin-left:0!important;margin-right:0!important}
+  .rg.tl-wrap{grid-template-columns:minmax(0,1fr)!important;row-gap:20px!important}
+  .rg.tl-wrap>.img,.rg.tl-wrap>.im{order:-1;width:auto!important;max-width:none!important;height:auto!important;aspect-ratio:calc(var(--w) / var(--h));justify-self:stretch!important;margin-left:0!important;margin-right:0!important}
+  .rg.tl-wrap>.tl{width:auto!important;max-width:none!important;justify-self:stretch!important}
+  .tl .rs.rb:has(>.tl-dot){display:contents!important}
+  .tl .rs.rb:has(>.tl-dot)>.st{align-self:flex-start!important;justify-self:start!important;margin-left:0!important;margin-right:auto!important}
+  .rg.tl-wrap>.tl{display:flex!important;flex-direction:column;gap:12px;padding:0!important;background:none!important}
+  .rg.tl-wrap>.tl>.n.c{margin:0!important;width:auto!important;max-width:none!important;align-self:stretch!important}
+  .ph{width:100%!important;max-width:100%!important;height:auto!important;align-self:stretch!important}
+  :not(.pg)>.ph{margin-left:0!important;margin-right:0!important}
+  .pg>.ph{width:auto!important}
+  .rs>.ph,.rs>.imtop{flex-basis:100%}
+}
+/* tablet + phone: a photo and the vectors/logos overlapping it on desktop travel as one group, scaled together */
+@media (max-width:1279px){
+  .grp{position:relative!important;display:block;flex:none;width:100%;max-width:100%;aspect-ratio:var(--gw)/var(--gh);margin-left:0!important;margin-right:0!important;align-self:stretch}
+  .pg>.grp{width:auto;margin-left:var(--gut)!important;margin-right:var(--gut)!important}
+  .rs>.grp{flex-basis:100%}
+  .rg>.grp{grid-column:1/-1;order:-1}
+  .cp-sec{padding-bottom:0!important;overflow:clip!important}
+  .sec>.cp-card{padding-bottom:calc(var(--gov) * min(100%,560px) + clamp(28px,5vw,48px))!important;height:auto!important;min-height:0!important}
+  .cp-sec+.sec{margin-top:0!important}
+  .sec:has(+.cp-sec){padding-bottom:0!important}
+  .cp-sec{padding-top:clamp(24px,4vw,40px)!important}
+  .sec>.cp-card{z-index:1!important;margin-left:0!important;margin-right:0!important;align-self:stretch!important;width:auto!important;max-width:none!important}
+  .cp-grp+.sec{margin-top:0!important}
+  .sec>.rs+.cp-card{margin-top:clamp(40px,6vw,48px)!important}
+  .sec>.grp.cp-grp{position:relative!important;z-index:2!important;width:min(100%,560px);align-self:center!important;margin:calc(var(--gov) * -1 * min(100%,560px)) auto 0!important}
+  .rg:has(>.grp){grid-template-columns:minmax(0,1fr)!important}
+  .grp .st,.grp .ri,.grp .rs,.grp .rg{display:contents!important}
+  .grp .n,.grp .n.ph,.grp .n.hr{position:absolute!important;display:block!important;margin:0!important;padding:0!important;max-width:none!important;aspect-ratio:auto!important;
+    left:calc(var(--qx)*100%)!important;top:calc(var(--qy)*100%)!important;width:calc(var(--qw)*100%)!important;height:calc(var(--qh)*100%)!important}
+  .grp [data-rv]{translate:none!important}
+  :not(.grp)>.bleed:not(.ph-tall){margin-left:0!important;margin-right:0!important;align-self:stretch!important;max-width:none!important}
+  .st>.bleed,.c>.bleed{width:auto}
+  .pair{display:flex;flex-direction:column;min-width:0}
+  .pair>.n{width:100%!important;max-width:100%!important;margin-left:0!important;margin-right:0!important;align-self:stretch!important}
+  .pair>.pair-tx{position:relative;z-index:1;margin-top:calc(var(--ov)*-100%)!important;flex:1 1 auto}
+  .rg.pair-src{display:none!important}
+  .phin{position:relative!important;padding:0!important;min-height:0!important}
+  .phin .st:has(.pin),.phin .ri:has(.pin),.phin .rs:has(.pin),.phin .rg:has(.pin){display:contents!important}
+  .phin .n.pin{position:absolute!important;display:block!important;margin:0!important;padding:0!important;max-width:none!important;aspect-ratio:auto!important;left:calc(var(--qx)*100%)!important;top:calc(var(--qy)*100%)!important;width:calc(var(--qw)*100%)!important;height:calc(var(--qh)*100%)!important}
+  .pin[data-rv]{translate:none!important}
+}
+@media (min-width:768px) and (max-width:1279px){
+  .rs.kv-lead{margin-bottom:clamp(12px,3vw,32px)!important}
+  .rs.kv{display:grid;grid-template-columns:var(--kv);column-gap:clamp(20px,4vw,48px);align-items:start}
+  .rs.kv>*{min-width:0;width:auto!important;max-width:none!important}
+  .grp.ph-tall{width:min(100%,calc(var(--gw)*var(--ks)*1px));align-self:flex-start}
+}
+/* tablet + phone: in each page's first section the main image (or photo group) comes first */
+@media (max-width:1279px){
+  .herotop{order:-1!important}
+  .imfirst{order:-1!important}
+  .rg>.imfirst{grid-column:1/-1}
+  .ghost{display:none!important}
+  .nofill{padding-left:0!important;padding-right:0!important}
+  .rs>.n.c.ae:not(.q-photo):has(>.img.full){align-self:stretch!important;width:auto!important;max-width:none!important}
+  .rs:has(>.n.c.ae:not(.q-photo)>.img.full)>.n.c:not(.q-photo):has(>.img.full){height:auto!important;aspect-ratio:calc(var(--w) / var(--h));position:relative!important;overflow:hidden!important}
+  .rs:has(>.n.c.ae:not(.q-photo)>.img.full)>.n.c:not(.q-photo)>.img.full{position:absolute!important;margin:0!important;left:calc(var(--x) / 505.5 * 100%)!important;top:calc(var(--y) / 255.7 * 100%)!important;width:calc(var(--w) / 505.5 * 100%)!important;height:calc(var(--h) / 255.7 * 100%)!important;background-size:cover!important;background-position:50% 50%!important}
+  .ff-box{width:auto!important;max-width:none!important;align-self:stretch!important;margin-top:6px!important}
+  .ff-row{row-gap:16px!important;column-gap:16px!important}
+  :is(.ff-row,.ff)+:is(.ff-row,.ff){margin-top:16px!important}
+  .ff-row>.ff+.ff{margin-top:0!important}
+  .statpin{order:-1!important;display:flex!important;flex-direction:column;align-items:flex-start;width:100%;max-width:100%;align-self:stretch;position:relative;grid-column:1/-1;flex-basis:100%}
+  .statpin,.rg>.statpin,.rs>.statpin,.sec>.statpin{margin-bottom:clamp(36px,8vw,56px)!important}
+  .statpin>.sp-ph{position:relative!important;z-index:1!important;width:calc(var(--sp-sw)*100%)!important;max-width:none!important;margin:0 0 0 calc(var(--sp-sx)*100%)!important;align-self:auto!important;flex:none!important}
+  .statpin>.sp-row{display:flex!important;flex-direction:row!important;align-items:stretch!important;width:100%;position:relative;z-index:3;margin-top:calc(var(--sp-ov)*-100%)}
+  .sp-row>.sp-c{position:relative!important;width:calc(var(--sp-cw)*100%)!important;max-width:none!important;min-width:0!important;margin:0 0 0 calc(var(--sp-cx)*100%)!important;align-self:auto!important;flex:none!important;height:auto!important;min-height:0!important;max-height:none!important;aspect-ratio:auto!important;grid-column:auto!important}
+  /* page sections run edge to edge (no leftover desktop side margins), so images inside can be truly full width */
+  .pg>.n.sec{margin-left:0!important;margin-right:0!important}
+  .rs>.herotop{flex-basis:100%}
+  .rg:has(>.herotop){grid-template-columns:minmax(0,1fr)!important}
+  .rg>.herotop{grid-column:1/-1}
+}
+/* tablet: very tall images (e.g. portrait cut-outs) would be ~1000px tall at full width, so they keep their scaled size */
+@media (min-width:768px) and (max-width:1279px){
+  .ph.ph-tall{width:min(100%,calc(var(--w)*var(--ks)*1px))!important;align-self:flex-start!important}
+}
+
+/* ---------- tablet + phone: reflow ---------- */
+@media (max-width:1279px){
+  :root{--ks:.62;--k:.5;--gut:40px;--s:calc(var(--ks)*1px)}
+  #app{box-shadow:none}
+  .pg{height:auto;display:flex;flex-direction:column;padding-top:min(calc(var(--pt)*var(--k)*1px),56px)}
+  .n{position:relative;left:auto;top:auto;width:auto;height:auto}
+  .n.hr,.t.hr{display:none!important}
+  .bgl{position:absolute!important;inset:0;width:auto!important;height:auto!important;margin:0!important;z-index:0!important;aspect-ratio:auto!important}
+  .img{background-size:cover}
+  .dk>.bgl.img{filter:brightness(.6)}
+  .pcard.dk>.bgl.img{filter:brightness(.88)}
+  .pcard.dk>.bgl.fx{background:linear-gradient(10.4deg,rgba(0,0,0,.72) 18%,rgba(0,0,0,.35) 34%,rgba(0,0,0,0) 52%)!important}
+  @media (max-width:767px){.pcard.dk>.bgl.img{filter:brightness(.95)}}
+  /* scaled spacing, but never squeezed below ~16px when the design has real spacing there */
+  .c{display:flex;flex-direction:column;min-width:0;
+     padding:min(max(min(var(--pt)*1px,16px),calc(var(--pt)*var(--k)*1px)),72px) min(max(min(var(--pr)*1px,16px),calc(var(--pr)*var(--k)*1px)),40px) min(max(min(var(--pb)*1px,16px),calc(var(--pb)*var(--k)*1px)),72px) min(max(min(var(--pl)*1px,16px),calc(var(--pl)*var(--k)*1px)),40px)}
+  .cimg{aspect-ratio:var(--w)/var(--h);min-height:min-content}
+  .cfr:not(.q-photo){width:100%!important;max-width:100%!important;height:auto!important;min-height:0!important;align-self:start!important;margin-left:0!important;margin-right:0!important}
+  .c.sq{width:calc(var(--w)*var(--ks)*1px);height:calc(var(--h)*var(--ks)*1px);flex:none;padding:0;align-self:flex-start}
+  /* icon badges (a shape with a glyph inside): keep every piece at its scaled desktop spot so the glyph stays centred */
+  .c.sq{position:relative}
+  .c.sq .st,.c.sq .ri,.c.sq .rs{display:contents!important}
+  .c.sq .n:not(.bgl){position:absolute!important;margin:0!important;padding:0!important;left:calc(var(--x)*var(--ks)*1px);top:calc(var(--y)*var(--ks)*1px);width:calc(var(--w)*var(--ks)*1px)!important;height:calc(var(--h)*var(--ks)*1px)!important}
+  .c{overflow:visible}
+  .cimg.jb{justify-content:flex-end;padding-top:0}
+  .sec{padding-left:var(--gut);padding-right:var(--gut);padding-top:clamp(28px,calc(var(--pt)*var(--k)*1px),80px);padding-bottom:clamp(28px,calc(var(--pb)*var(--k)*1px),80px)}
+  .st{display:flex;flex-direction:column;min-width:0}
+  .pg>*,.c>*,.st>*{margin-top:clamp(0px,calc(var(--g)*var(--k)*1px),72px)}
+  .as{margin-left:min(max(min(var(--ml)*1px,16px),calc(var(--ml)*var(--k)*1px)),var(--gut));margin-right:min(max(min(var(--mr)*1px,16px),calc(var(--mr)*var(--k)*1px)),var(--gut))}
+  .ac{align-self:center;max-width:100%}
+  .c.ac:not(.pill):not(.fx){align-self:stretch}
+  .ae{align-self:flex-end;max-width:100%}
+  .pg>:not(.sec):not(.bgl){margin-left:var(--gut);margin-right:var(--gut);max-width:calc(100% - 2*var(--gut))}
+  .pg>.n.im:not(.full){align-self:stretch!important;width:auto}
+  .sec .n.sec{margin-left:calc(-1*var(--gut))!important;margin-right:calc(-1*var(--gut))!important}
+  .t{display:block!important;min-height:0;white-space:pre-line;font-size:calc(var(--ft)*1px)}
+  .t span{font-size:calc(var(--ft)*1px);font-variation-settings:normal}
+  .t.one{white-space:pre-line}
+  .t.nw{white-space:nowrap;overflow-wrap:normal}
+  .t>div:not(.para){display:inline}
+  .im{width:min(100%,calc(var(--w)*var(--ks)*1px));height:auto;aspect-ratio:var(--w)/var(--h);flex:none}
+  .im.full{width:auto;align-self:stretch}
+  :not(.pg)>.im.full{width:100%;margin-left:0!important;margin-right:0!important}
+  .c.ae:not(.pill):not(.fx):not(.btn){width:min(100%,calc(var(--w)*var(--ks)*1px))}
+  .as.im:not(.full),.as.fx,.as.pill{align-self:flex-start}
+  .fx{width:calc(var(--w)*var(--ks)*1px);height:calc(var(--h)*var(--ks)*1px);max-width:100%;flex:none}
+  .fx.sv{min-width:10px;min-height:10px}
+  .ig .n.fx.sv,.c.sq .n.fx.sv{min-width:0;min-height:0}  /* pieces of a drawn icon keep their true size */
+  .ig{width:calc(var(--w)*var(--ks)*1px);height:calc(var(--h)*var(--ks)*1px);flex:none}
+  .as.ig{align-self:flex-start}
+  .ig .t,.ig .t span{font-size:max(11px,calc(var(--fs)*var(--ks)*1px))!important;line-height:1}
+  .ig>.n{position:absolute!important;margin:0!important;left:calc(var(--x)*var(--ks)*1px);top:calc(var(--y)*var(--ks)*1px);width:calc(var(--w)*var(--ks)*1px)!important;height:calc(var(--h)*var(--ks)*1px)!important}
+  .pill{display:inline-flex;flex-direction:row;align-items:center;justify-content:center;max-width:100%;
+        padding:clamp(9px,calc(var(--pt)*var(--k)*1px),16px) clamp(16px,calc(var(--pl)*var(--k)*1px),32px)}
+  .pill>*{margin:0!important}
+  .pill .t{white-space:nowrap}
+  .field{flex:1 1 200px;padding:12px 14px}
+  .pg .st:has(>.ff-box,>.field,>.st>.field,>.st>.ff-box)>a.btn.pill,.pg .st>.n.btn.form-sub{margin-left:0!important;margin-top:clamp(16px,3vw,24px)!important}
+  .st>.field{flex:none;min-height:max(44px,calc(var(--h)*var(--k)*1px))}   /* stacked fields: keep their own height (the 200px basis is for side-by-side rows) */
+  .ri{display:flex;flex-wrap:wrap;align-items:center;gap:clamp(6px,calc(var(--gx)*var(--k)*1px),28px) clamp(8px,calc(var(--gx)*var(--k)*1px),28px)}
+  .ri.ac{justify-content:center}
+  .ri.rn{flex-wrap:nowrap;align-self:stretch}
+  .ri.rn>.t{min-width:0;flex:0 1 auto;overflow-wrap:anywhere}
+  .ri.rn>.t.nw{flex:none}
+  .ri.rn:not(:has(>:not(.btn))){flex-wrap:wrap;align-items:center}
+  .ri.rn:not(:has(>:not(.btn)))>.ae:last-child{margin-left:0!important}
+  .ri.rn>.btn{flex:none}
+  .ri.rn>.ae:last-child{margin-left:auto!important}
+  .ri>*{margin:0!important;align-self:auto!important}
+  .rg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,clamp(150px,calc(var(--cw)*.42px),360px)),1fr));
+      gap:clamp(12px,calc(var(--gy)*var(--k)*1px),32px) clamp(12px,calc(var(--gx)*var(--k)*1px),32px)}
+  .rg>*{margin:0!important;align-self:stretch}
+  .rg.gal>*{width:auto!important;height:auto!important;aspect-ratio:4/3!important;background-size:cover;background-position:center}
+  .rs{display:flex;flex-wrap:wrap;align-items:flex-start;gap:clamp(20px,calc(var(--gx)*var(--k)*1px),48px)}
+  .rs>*{flex:var(--fw) 1 calc(var(--fw)*var(--k)*1px);min-width:min(100%,260px);margin-left:0!important;margin-right:0!important;margin-top:0!important}
+  .rs>.ac{align-self:center}
+  .rs>.fx,.rs>.ig,.rs>.sq{flex:none!important;min-width:0!important}
+  .rs.rb{flex-wrap:nowrap;align-items:flex-start;gap:clamp(8px,calc(var(--gx)*var(--k)*1px),20px)}
+  .rs.rb>*{min-width:0}
+  .rs.rb>:first-child{flex:none}
+  .rs.rb>:last-child{flex:1 1 0}
+
+  /* frozen widgets: desktop layout scaled to the box width */
+  .frz{position:relative!important;display:block!important;width:100%!important;max-width:calc(var(--zw)*1px);height:auto!important;aspect-ratio:var(--w)/var(--h);padding:0!important;container-type:inline-size;overflow:hidden}
+  .frz *{--uf:calc(100cqw / var(--zw))}
+  .frz .st,.frz .ri,.frz .rg,.frz .rs{display:contents!important}
+  .frz .n{position:absolute!important;display:block!important;margin:0!important;padding:0!important;left:calc(var(--uf)*var(--x))!important;top:calc(var(--uf)*var(--y))!important;width:calc(var(--uf)*var(--w))!important;height:calc(var(--uf)*var(--h))!important;max-width:none!important;aspect-ratio:auto!important}
+  .frz .t{height:auto!important;min-height:calc(var(--uf)*var(--h));white-space:pre-wrap}
+  .frz .t,.frz .t span{font-size:calc(var(--uf)*var(--fs))!important}
+  .frz .t.one{white-space:pre}
+  .frz .n.hr{display:block!important}
+
+}
+/* tablet + phone: accordion panels are a title row (title | toggle) over a full-width body */
+@media (max-width:1279px){
+  .acc{display:grid!important;grid-template-columns:minmax(0,1fr) auto;column-gap:16px;row-gap:12px;align-items:start;
+    width:auto!important;max-width:none!important;height:auto!important;align-self:stretch!important;margin-left:0!important;margin-right:0!important;padding:22px 24px!important}
+  .acc .st,.acc .ri,.acc .rs,.acc .rg{display:contents!important}
+  .acc .n{margin:0!important;width:auto!important;max-width:none!important}
+  .acc .acc-hd{grid-column:1;grid-row:1;align-self:center}
+  .acc .acc-tg{grid-column:2;grid-row:1;align-self:center;padding:0 4px}
+  .acc .acc-bd{grid-column:1/-1}
+  .acc:not(.closed) .acc-hd{margin-bottom:4px!important}
+}
+/* tablet: balanced card grids (no lone card on a last row) */
+/* logo walls (boxes with no text): rows wrap and a short last row sits centred */
+@media (max-width:1279px){
+  .rg.lw,.rgm.lw{--lwc:3;--lwg:clamp(12px,2.4vw,24px);display:flex!important;flex-wrap:wrap!important;justify-content:center!important;gap:var(--lwg)!important}
+  .rgm.lw>.rg-row,.rgm.lw>.rg-row>.rg{display:contents!important}
+  .rg.lw>*,.rgm.lw .rg>*{flex:0 0 calc((100% - (var(--lwc) - 1) * var(--lwg)) / var(--lwc))!important;width:auto!important;max-width:none!important;height:auto!important;aspect-ratio:var(--w)/var(--h)}
+  .rg.gal>.fill-last{aspect-ratio:calc(4 / 3 * var(--fspan))!important}
+  /* photo + text cards (paired after the logo-wall check ran: Shop for a Cause, Corporate Giving) stack one per
+     row on tablet and phone, centred at a readable width */
+  .rg.lw:has(>.pair),.rgm.lw:has(.pair){--lwc:1}
+  .rg.lw:has(>.pair)>.pair,.rgm.lw .rg:has(>.pair)>.pair{max-width:560px!important}
+}
+@media (max-width:767px){
+  .rg.lw,.rgm.lw{--lwc:2}
+  /* photo + text pairs keep an even number of columns so each photo stays beside its text */
+  .rgm:has(>.rg-row>.rg>.im.full):has(>.rg-row>.rg>.n.c),.rg:has(>.im.full):has(>.n.c){grid-template-columns:repeat(auto-fit,minmax(min(100%,max(calc(50% - 8px),180px)),1fr))!important}
+}
+/* a section whose photo sits on its bottom edge on desktop: below desktop the text comes first and the photo ends
+   the section, its flat bottom flush with the section's bottom edge (art reaching below the photo is trimmed) */
+@media (max-width:1279px){
+  .imbot-sec{padding-bottom:0!important;overflow:hidden!important;overflow:clip!important}
+  .imbot-sec+.sec,.sec.sec-join{margin-top:0!important}
+  .imbot-sec>.rs{flex-direction:column!important;flex-wrap:nowrap!important;margin-bottom:0!important}
+  .imbot-sec>.rs>.st{order:1;flex:none!important;height:auto!important;min-height:0!important;align-self:stretch!important}
+  .imbot-sec>.rs>.imbot{flex:none!important}
+  .imbot-sec>.rs.imbot-flat{display:contents!important}
+  .imbot-sec>.rs.imbot-flat~*{order:1}
+  .rs>.grp.imbot,.rs>.ph.imbot{order:2;margin-top:clamp(24px,5vw,48px)!important;margin-bottom:calc(var(--gcut,0) * -100%)!important}
+  /* phones: the photo itself spans the content width (equal margins); the rest of the group (outline petals) may bleed off the edge */
+  @media (max-width:767px){.rs>.grp.imbot{width:calc(100% * var(--gsc,1))!important;max-width:none!important;flex-basis:auto!important;align-self:flex-start!important;margin-left:calc(-100% * var(--gsc,1) * var(--gx0,0))!important;margin-bottom:calc(var(--gcut,0) * -100% * var(--gsc,1))!important}}
+  /* two buttons side by side on desktop stay on one line, centred */
+  .ri.btnrow{display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;justify-content:flex-start!important;align-items:center!important;gap:12px!important;align-self:stretch!important;width:auto!important;margin-left:0!important;margin-right:0!important;margin-top:clamp(10px,2vw,20px)!important}
+  .ri.btnrow>.btn{margin:0!important;flex:0 0 auto!important;width:auto!important}
+}
+/* a filled card that opens with a photo: even white border on the top, left and right, photo corners rounded */
+@media (max-width:1279px){
+  .ph-card{--pin:min(max(min(var(--pl)*1px,16px),calc(var(--pl)*var(--k)*1px)),40px);padding-top:var(--pin)!important;padding-right:var(--pin)!important;padding-left:var(--pin)!important}
+  .ph-card>.ph-in{width:auto!important;max-width:none!important;align-self:stretch!important;margin:0!important;border-radius:20px!important}
+}
+/* a centred row of buttons (e.g. social links) stays centred and uses the full width, wrapping only when it must */
+@media (max-width:1279px){
+  .n.c.ac:has(>.ri>.btn){align-self:stretch!important;width:auto!important;max-width:none!important;margin-left:0!important;margin-right:0!important}
+  .n.c.ac>.ri:has(>.btn){flex-direction:row!important;flex-wrap:wrap!important;justify-content:center!important;align-items:center!important;gap:12px!important;width:100%!important;max-width:none!important;margin-left:0!important;margin-right:0!important}
+  .n.c.ac>.ri>.btn{flex:0 0 auto!important;width:auto!important;max-width:100%!important;margin:0!important}
+}
+@media (max-width:767px){
+  .n.c.ac>.ri:has(>.btn){gap:8px!important}
+  .n.c.ac>.ri>.btn{padding-left:12px!important;padding-right:14px!important}
+  .n.c.ac>.ri>.btn .t,.n.c.ac>.ri>.btn .t span{font-size:12.5px!important;white-space:nowrap!important}
+}
+/* Board of Directors and Change Makers: on phones a lone last person card sits at the left, under the first column */
+@media (max-width:767px){
+  #app:is([data-slug=board-of-directors],[data-slug=change-makers]) .rg>.pcard.pc-center{justify-self:start!important}
+}
+/* a short last row of cards: the last card widens to close the gap (sponsor logos stay their size, centred) */
+@media (max-width:1279px){
+  .rg>.fill-last,.rgm .fill-last{grid-column:span var(--fspan)!important}
+  .rg>.pcard.pc-center,.rgm .rg>.pcard.pc-center{grid-column:1/-1!important;justify-self:center!important;width:calc(50% - clamp(12px,2.6vw,24px) / 2)!important}
+  .rg.spons>.spon.fill-last{grid-column:1/-1!important;justify-self:center!important;width:calc(50% - 12px)!important}
+}
+/* back-to-back rows of cards (each row its own grid on desktop) flow as one grid, so a short row never leaves a hole */
+@media (max-width:1279px){
+  .rgm{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(min(100%,clamp(150px,calc(var(--mcw)*.42px),360px)),1fr));gap:clamp(12px,calc(var(--mgy)*var(--k)*1px),32px) clamp(12px,calc(var(--mgx)*var(--k)*1px),32px);align-self:stretch;width:auto;max-width:none}
+  .rgm>.rg-row,.rgm>.rg-row>.rg{display:contents!important}
+  .rgm:has(.pcard){grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:clamp(12px,2.6vw,24px)!important}
+}
+@media (min-width:768px) and (max-width:1279px){
+  .rgm[data-n="3"],.rgm[data-n="5"]{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .rgm[data-n="2"],.rgm[data-n="4"]{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .rgm[data-n="4"][data-nar]{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media (max-width:767px){
+  .rgm{grid-template-columns:repeat(auto-fill,minmax(min(100%,clamp(140px,calc(var(--mcw)*.36px),360px)),1fr))}
+  .rgm[data-n="4"][data-nar]{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .rgm:has(>.rg-row>.rg>.n.c>.pcard){grid-template-columns:minmax(0,1fr)!important;row-gap:32px!important}
+}
+/* photo cards (headshot + dark fade + name/role): same portrait shape as the design at every width; name stays on one line */
+@media (max-width:1279px){
+  .pcard{container-type:inline-size;height:auto!important;min-height:0!important;width:100%!important;max-width:none!important;aspect-ratio:var(--w)/var(--h)!important;display:flex!important;flex-direction:column!important;justify-content:flex-end!important;align-items:stretch!important;padding:0!important;margin-left:0!important;margin-right:0!important}
+  .pcard>.bgl.img{background-position:50% 20%!important}
+  .n.c:has(>.rg>.pcard),.rg:has(>.pcard){width:auto!important;max-width:none!important;align-self:stretch!important;margin-left:0!important;margin-right:0!important}
+  .rg:has(>.pcard),.rg:has(>.n.c>.pcard){display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:clamp(12px,2.6vw,24px)!important}
+  .rg>.pcard{grid-column:auto!important}
+  @media (max-width:767px){.rg:has(>.n.c>.pcard){grid-template-columns:minmax(0,1fr)!important;row-gap:32px!important}}
+  .pcard>.st{display:flex!important;flex-direction:column!important;align-items:flex-start!important;position:relative;z-index:2;padding:0 8.8cqi 9cqi!important;margin:0!important}
+  .pcard .t{margin:0!important;width:auto!important;max-width:100%!important;min-height:0!important;height:auto!important}
+  .pcard .t.pc-name,.pcard .t.pc-name span{font-size:var(--pcn,11.6cqi)!important;white-space:nowrap!important;line-height:1.05!important}
+  .pcard .t.pc-role{margin-top:1.6cqi!important}
+  .pcard .t.pc-role,.pcard .t.pc-role span{font-size:max(10px,3.7cqi)!important;white-space:normal!important;line-height:1.3!important}
+}
+@media (min-width:768px) and (max-width:1279px){
+  .rg.n3{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .rg.n4.nar{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .rg.n4.nar:has(a.btn){grid-template-columns:repeat(2,minmax(0,1fr))}   /* cards with buttons (Contact offices) need the room */
+  .rg.n4:not(.nar),.rg.n2{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .rg.n5:not(.nar){grid-template-columns:repeat(3,minmax(0,1fr))}
+  /* a short last row of cards keeps the columns of the full rows above it */
+  .c:has(>.rg.n4:not(.nar))~.c>.rg.n3:not(.nar){grid-template-columns:repeat(2,minmax(0,1fr))}
+  .c:has(>.rg.n4:not(.nar))~.c:has(>.rg.n3:not(.nar)){width:auto!important;max-width:none!important;align-self:stretch!important;margin-left:0!important;margin-right:0!important}
+}
+@media (max-width:767px){
+  .rg.rg-long{grid-template-columns:minmax(0,1fr)!important}
+  .rg.rg-long>.fill-last{grid-column:auto!important}
+  .rg-long .lc-head,.rg-long .lc-head *{white-space:normal!important}
+  .rg-long .lc-head br{display:none}
+  .qcard{display:flex!important;flex-direction:column}
+  .qcard .q-photo{position:relative;order:-1;inset:auto;width:min(100%,300px)!important;min-width:0!important;align-self:flex-start!important;height:auto!important;aspect-ratio:var(--qar);margin-bottom:24px!important}
+  .qcard .q-text{padding-right:clamp(16px,5vw,24px)!important}
+  .rg.spons{gap:24px 12px!important}
+  .spon-logos{gap:12px}
+  .spon>.t,.spon>.n.t{overflow-wrap:anywhere}
+  .rs.kv-lead{margin-bottom:24px!important}
+  .rg:has(>.pair){grid-template-columns:minmax(0,1fr)!important}
+  .rg.trust,.rg.trust-wrap{grid-template-columns:minmax(0,1fr)!important}
+  .rg.trust-wrap>.n.c{padding-left:0!important;padding-right:0!important}
+  .rg.trust{margin-left:0!important;margin-right:0!important;align-self:stretch!important;width:auto!important;max-width:none!important}
+  .rg.trust>.n,.rg.trust-wrap>.n.c{width:auto!important;max-width:none!important;margin-left:0!important;margin-right:0!important;justify-self:stretch!important;align-self:stretch!important}
+  .rg.trust-wrap>.img,.rg.trust-wrap>.im{justify-self:center!important;margin-left:auto!important;margin-right:auto!important}
+  .rg.n4.nar{grid-template-columns:repeat(2,minmax(0,1fr))}
+  /* cards with a button (pricing, registration...) stack full width */
+  .rg.n2:has(>.n.c a.btn){grid-template-columns:minmax(0,1fr)!important}
+  /* text cards holding contact pills (icon + number/email + arrow) need the full width */
+  .rg:has(.ri.rn):not(:has(.img)){grid-template-columns:1fr}
+  :root{--ks:.5;--k:.36;--gut:20px}
+  .t,.t span{font-size:calc(var(--fm)*1px)}
+  .rs:not(.rb){flex-direction:column;flex-wrap:nowrap;align-items:stretch}
+  .rs>*{flex:none;min-width:0}
+  .rs>.st{align-self:stretch}
+  .rg{grid-template-columns:repeat(auto-fill,minmax(min(100%,clamp(140px,calc(var(--cw)*.36px),360px)),1fr))}
+}
+
+/* ---------- prototype chrome ---------- */
+#load{position:fixed;inset:0;display:grid;place-items:center;font:500 16px 'DM Sans';color:var(--navy);pointer-events:none;opacity:0;transition:opacity .2s}
+#load.on{opacity:1}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* tablet + phone: buttons match the homepage (.btn: 59px tall, 18px text, 36px sides; footer Contact 48px / 16px; Subscribe 52px) */
+@media (max-width:1279px){
+  .pg a.btn.pill:where(:not(.frz .pill):not(.ri.ac>.pill:has(>.t[style*="font-weight:700"]))){min-height:59px!important;height:auto!important;padding:10px 36px!important;box-sizing:border-box;max-width:100%}
+  .pg a.btn.pill:where(:not(.frz .pill):not(.ri.ac>.pill:has(>.t[style*="font-weight:700"]))) .t,.pg a.btn.pill:where(:not(.frz .pill):not(.ri.ac>.pill:has(>.t[style*="font-weight:700"]))) .t *{font-size:18px!important;line-height:1.25!important}
+  .pg .ftr a.btn.pill.as{min-height:48px!important;padding:8px 28px!important}
+  .pg .ftr a.btn.pill.as .t,.pg .ftr a.btn.pill.as .t *{font-size:16px!important}
+  .pg .ftr a.btn.pill.ae{min-height:52px!important}
+  .rg>.rgm:only-child{grid-column:1/-1}
+  .pg>a.btn+.ftr{margin-top:18px!important}   /* Who We Are: button straight above the footer band */
+  .pg>.tl-card{margin-top:12px!important;padding:20px 24px!important}   /* Who We Are timeline: even gaps */
+  .tl-card .t{margin-top:0!important}
+  .tl-card .t~.t{margin-top:8px!important}
+  .c:has(>.pcard)>.pill-link{margin-top:10px!important}   /* Foundation Team: photo, email, phone evenly spaced */
+  .trust-wrap>.img+.c,.trust-wrap>.im+.c{margin-top:12px!important}   /* Change Makers: room under the logo */
+  .shy .shy-photo{margin-bottom:-16px!important}   /* Share Your Story leaf photo: heading clears it at full zoom */
+  .rg.gal>*{min-width:0!important;width:auto!important;max-width:none!important;margin:0!important;height:auto!important;min-height:0!important;aspect-ratio:4/3!important;align-self:stretch!important;padding:12px!important;justify-content:center!important;align-items:center!important}.rg.gal>*>.t{margin:0!important;width:auto!important}   /* photo galleries: equal tiles, even gaps */
+  a.hcard{padding:14px 14px 0!important}a.hcard>.img{margin:0!important;width:auto!important;max-width:none!important;align-self:stretch!important}   /* hospital cards: even navy frame around the photo */
+  .pg .c.bleed+a.pill-link{margin-top:10px!important}   /* pill links under a card: 10px gap */
+  .pg>.sec.pt-tight{padding-top:0!important}   /* Our Priorities: Women's Center photo sits close to the top of its tan band */   /* photo+card mosaic (Fundraise "Make It Personal") uses the full width */
+}
+.q-eq>.bgl{left:0!important;top:0!important;width:100%!important;height:100%!important;background-size:cover!important;background-position:50% 25%!important}   /* Board quote: photo matches the white card height */
+a.hcard{text-decoration:none;color:inherit;cursor:pointer;transition:transform .2s ease,box-shadow .2s ease}a.hcard:hover{transform:translateY(-4px);box-shadow:0 12px 28px rgba(25,39,81,.18)}   /* Ways to Give hospital cards link to their pages */
+</style>
+<link rel="stylesheet" href="chrome.css?v=18">
+<link rel="stylesheet" href="motion-site.css?v=20">
+<script>if(/[?&]shot/.test(location.search))document.documentElement.classList.add("shot")</script><style>.shot #bar{display:none}</style>
+</head>
+<body>
+<div id="app" aria-live="polite"></div>
+<div id="load">Loading…</div>
+<script src="chrome.js?v=13"></script>
+<script src="motion-site.js?v=45"></script>
+<script>
+{
+const app=document.getElementById('app'),load=document.getElementById('load');
+let SITE=null,cur='';const cache={};
+const setU=()=>{const w=Math.min(app.clientWidth||innerWidth,2240);document.documentElement.style.setProperty('--u',(w/2240)+'px')};
+const ro=new ResizeObserver(setU);ro.observe(app);addEventListener('resize',()=>{setU();imReflow&&imReflow()});
+async function show(){
+  const slug=(location.hash||'#home').slice(1)||'home';
+  if(slug==='home'||!SITE.pages.includes(slug)){location.replace('index.html');return}
+  if(slug===cur)return;cur=slug;load.classList.add('on');
+  try{if(!cache[slug])cache[slug]=await (await fetch('pages/'+slug+'.html',{cache:'no-cache'})).text();app.innerHTML=cache[slug]}catch(e){app.innerHTML='<p style="padding:40px">This page could not load.</p>'}
+  load.classList.remove('on');setU();scrollTo(0,0);document.title=(SITE.titles[slug]||'')+' — Sacred Heart Foundation';
+  Chrome.setCurrent(slug);
+  Chrome.setBand([...app.querySelectorAll('.fh')].some(e=>parseFloat(e.style.getPropertyValue('--w'))>=2000));
+  app.dataset.slug=slug;heroTrim(slug);pgFit();volGrid(slug);ftrMark();try{ftrNav()}catch(e){console.error(e)}heroSway(slug);heroFloat(slug);leafScroll();boardHero(slug);hlQuote();maskPhoto();GROUPS=[];PINS=[];PAIRS=[];SPINS=[];accInit();selInit();heartVec();dafWidget();unclip();app.querySelectorAll('.img[style*="367-896"],.img[style*="326-290"],.img[style*="326-295"]').forEach(e=>e.classList.add('nopx'));storyCards();markPhotos();shareYS();petalAttach();heartSwap(slug);formTitle(slug);contactLinks();eventLinks();layerPics();heartBeat();lineWeight();app.querySelectorAll('.n.sv').forEach(e=>{if(V(e,'w')>=600&&e.querySelector(':scope>svg image'))e.classList.add('svph')});bleedMark();trustMark();quoteMark();pcardMark();ulAdd();ulMark();sponsorGrid();gridMerge();phCard();btnPair();secJoin();tlMark();cardTidy();kvSplit();eyebrowAlign();accLayout();pairBuild();try{statPin()}catch(e){console.error('statPin',e)}pinBuild();grpBuild();cardPhoto();imgTop();heroTop();imBottom();longCards();gridFill();try{tidy()}catch(e){console.error('tidy',e)}setTimeout(()=>{try{sponsorStick()}catch(e){console.error('stick',e)}try{boardFit()}catch(e){console.error('boardFit',e)}},400);setTimeout(tidySoon,700);document.fonts&&document.fonts.ready.then(tidySoon);
+  try{linkFix(slug)}catch(e){console.error(e)}
+  app.querySelectorAll('a[href="javascript:void(0)"]').forEach(a=>a.addEventListener('click',e=>e.preventDefault()));
+  try{leafSquare()}catch(e){console.error(e)}
+  if(window.SiteMotion)SiteMotion.init(app);
+}
+// photos = big raster images (not PNG graphics/logos, not card grids, sponsor walls or frozen widgets)
+function markPhotos(){
+  // a frame whose only content is a cropped (absolute) background image has no height of its own: size it from its design box
+  app.querySelectorAll('.n.c:not(.cimg)').forEach(e=>{const ks=posKids(e);if(ks.length&&ks.every(k=>k.matches('.bgl.img'))&&!e.querySelector('.t')&&!e.closest('.frz,.ig,.sq,.grp'))e.classList.add('cimg','cfr')});
+  // also picture frames (an image-filled box) that hold no text
+  app.querySelectorAll('.img:not(.bgl):not(.hr):not(.dec)').forEach(e=>{
+    if(e.closest('.frz,.ig,.fh,.rg.gal,.nph')||(e.closest('.rg')&&!e.parentElement.matches('.rg'))||e.querySelector('.t'))return;
+    if(V(e,'w')>=340&&V(e,'h')>=300&&!/\.png/i.test(e.style.backgroundImage)){e.classList.add('ph');if(!e.matches('.c')&&V(e,'h')/V(e,'w')>1.4)e.classList.add('ph-tall')}
+  });
+}
+// tablet + phone: group each photo with the vectors / logos / cut-outs that overlap it on desktop, so they keep their
+// arrangement and scale as one piece. Built only below the desktop breakpoint and undone when the window widens.
+let GROUPS=[];
+const absBox=e=>{let x=0,y=0,p=e;while(p&&p.matches('.n')){x+=V(p,'x');y+=V(p,'y');p=posParent(p)}return {x,y,w:V(e,'w'),h:V(e,'h')}};
+const zOf=e=>parseInt(e.style.zIndex)||0;
+let PINS=[];
+// a photo frame that holds its own overlays (a logo or badge drawn on the photo): keep them on the photo
+function pinBuild(){
+  if(PINS.length||desk.matches)return;
+  app.querySelectorAll('.ph').forEach(P=>{
+    if(P.closest('.frz,.rg.gal,.ig'))return;
+    const W=V(P,'w'),H=V(P,'h');if(!W||!H)return;
+    const ov=posKids(P).filter(k=>!k.matches('.bgl,.t')&&!k.querySelector('.t')&&(k.matches('.sv')||k.querySelector('.sv'))&&
+      Math.min(V(k,'x')+V(k,'w'),W)-Math.max(V(k,'x'),0)>=.5*V(k,'w')&&Math.min(V(k,'y')+V(k,'h'),H)-Math.max(V(k,'y'),0)>=.5*V(k,'h'));
+    if(!ov.length)return;
+    P.classList.add('phin');PINS.push(P);
+    for(const k of ov)for(const e of [k,...k.querySelectorAll('.n')]){const pp=posParent(e);
+      S(e,'qx',V(e,'x')/V(pp,'w'));S(e,'qy',V(e,'y')/V(pp,'h'));S(e,'qw',V(e,'w')/V(pp,'w'));S(e,'qh',V(e,'h')/V(pp,'h'));e.classList.add('pin')}
+  });
+}
+// a grid of photos sitting directly above a matching grid of text panels (one card = photo + panel on desktop):
+// on tablet + phone keep each photo with its own panel, overlapping it as on desktop
+let PAIRS=[];
+function pairBuild(){
+  if(PAIRS.length||desk.matches)return;
+  const photoish=e=>!e.matches('.t')&&!e.querySelector('.t')&&(e.matches('.img,.im')||!!e.querySelector('.img,.im'));
+  app.querySelectorAll('.rg').forEach(A=>{
+    const B=A.nextElementSibling;if(!B||!B.matches('.rg'))return;
+    const a=[...A.children].filter(e=>e.matches('.n')),b=[...B.children].filter(e=>e.matches('.n'));
+    if(a.length<2||a.length!==b.length||a.length!==A.children.length||b.length!==B.children.length)return;
+    if(!a.every(photoish)||!b.every(e=>e.querySelector('.t')))return;
+    if(!a.every((e,i)=>Math.abs(V(e,'x')-V(b[i],'x'))<12&&Math.abs(V(e,'w')-V(b[i],'w'))<12&&V(b[i],'y')>V(e,'y')))return;
+    const rec={A,B,items:[]};
+    a.forEach((p,i)=>{const t=b[i],d=document.createElement('div');d.className='pair';
+      S(t,'ov',Math.max(0,V(p,'y')+V(p,'h')-V(t,'y'))/V(p,'w'));t.classList.add('pair-tx');
+      p.before(d);d.append(p,t);rec.items.push(d)});
+    B.classList.add('pair-src');PAIRS.push(rec);
+  });
+}
+function pairUndo(){
+  for(const {A,B,items} of PAIRS.reverse()){for(const d of items){const [p,t]=d.children;t.classList.remove('pair-tx');d.before(p);B.appendChild(t);d.remove()}B.classList.remove('pair-src')}
+  PAIRS=[];
+}
+// tablet + phone: something drawn edge to edge inside its card (x 0, full width) fills that card, whatever margin the flow gave it
+function bleedMark(){app.querySelectorAll('.n').forEach(e=>{const P=posParent(e);if(P&&P.matches('.n')&&!e.matches('.bgl,.t,.sv,.fx,.ig,.sq,.pill,.btn,.sel')&&!e.closest('.ig,.sq,.frz,.fh')&&Math.abs(V(e,'x'))<2&&V(P,'w')>0&&Math.abs(V(e,'w')-V(P,'w'))<3)e.classList.add('bleed')})}
+// trust bars: a grid of coloured stat cards (centred text, a big short number + caption, no buttons).
+// On phones they stack in one full-width column, like the home page; a logo sharing the band sits centred on top.
+function trustMark(){
+  app.querySelectorAll('.trust,.trust-wrap').forEach(e=>e.classList.remove('trust','trust-wrap'));
+  app.querySelectorAll('.rg').forEach(g=>{
+    const k=[...g.children];
+    if(k.length<2||!k.every(c=>c.matches('.n.c')))return;
+    const ok=k.every(c=>{const ts=[...c.querySelectorAll('.t')];return ts.length>=1&&ts.length<=3&&!c.querySelector('a,.btn,.pill')&&
+      ts.every(t=>getComputedStyle(t).textAlign==='center')&&ts.some(t=>V(t,'fs')>=36&&t.textContent.trim().length<16)});
+    if(!ok)return;
+    g.classList.add('trust');
+    const box=g.parentElement.closest('.n'),outer=box&&box.parentElement;
+    if(outer&&outer.matches('.rg')&&[...outer.children].some(s=>s!==box&&s.matches('.img,.im')))outer.classList.add('trust-wrap');
+  });
+}
+// eyebrows (short all-caps labels above a headline) follow the alignment of the text they introduce:
+// left-aligned copy gets a left eyebrow, centred copy a centred one
+// rows of "subhead | body" pairs: a heading stack sharing the first pair's row is lifted onto its own row,
+// and every pair row gets the same two columns (from the design) at tablet
+// timelines: a panel holding a dotted vertical line + dots beside its cards. Below desktop the line and
+// dots are hidden, and a photo sharing its grid row moves above it, full width (cards stacked below)
+// cards in the reflowed layout: text lines a few px off their neighbours' left edge (design nudges) snap
+// flush, and a card ending in a button keeps its designed space below the button
+// logo walls (sponsor tiers): loose titles + labels above logo cards, laid out in columns on desktop.
+// Each logo card is gathered with the texts above it in its column into one unit, and the units go into
+// a grid in reading order, so a title never drifts away from its logo when the page reflows.
+// (wrappers are display:contents on desktop, so desktop is unchanged)
+// headline underlines: Figma draws them as a separate bar under some words of a headline. On desktop the
+// bar stays (data-ul, drawn in + looping by the motion layer). Below desktop the bar can't follow the
+// reflowed text, so the words it sits under get their own underline (span.ul) in the bar's colour.
+// quote cards: a quote-mark glyph + a text card + a portrait frame laid over each other on desktop.
+// Below desktop they are kept together as one unit (classes q-*; see the CSS) instead of reflowing apart.
+// photo cards: headshot + dark fade + name/role stack. Below desktop they keep the design's portrait shape (all cards
+// equal), and every name in a set shares one size small enough that the longest stays on a single line.
+function pcardMark(){
+  const sets=new Map();
+  app.querySelectorAll('.n.c.dk').forEach(c=>{
+    const kids=[...c.children];
+    const st=kids.find(k=>k.matches('.st'));
+    if(!st||!kids.some(k=>k.matches('.bgl.img'))||!kids.some(k=>k.matches('.bgl.fx')))return;
+    const ts=[...st.children].filter(k=>k.matches('.t'));
+    if(ts.length<2||ts.length!==st.children.length||V(c,'h')<V(c,'w'))return;
+    c.classList.add('pcard');ts[0].classList.add('pc-name');ts.slice(1).forEach(t=>t.classList.add('pc-role'));
+    const sec=app;if(!sets.has(sec))sets.set(sec,[]);sets.get(sec).push(c);
+  });
+  PCSETS=[...sets.values()];pcardFit();
+}
+let PCSETS=[];
+function pcardFit(){
+  for(const set of PCSETS){
+    const sts=set.map(c=>c.querySelector(':scope>.st'));
+    set.forEach(c=>c.style.removeProperty('--pcn'));sts.forEach(st=>st.style.minHeight='');
+    if(desk.matches)continue;
+    // one name size for every card on the page, small enough that the longest name stays on one line
+    let k=1;
+    for(const c of set){const n=c.querySelector('.pc-name'),st=n.parentElement,cs=getComputedStyle(st);const room=st.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);const w=n.scrollWidth;if(w>room&&room>0)k=Math.min(k,room/w)}
+    if(k<1)set.forEach(c=>c.style.setProperty('--pcn',(11.6*k*.98).toFixed(2)+'cqi'));
+    // names line up across each row: every text block in a row is as tall as the tallest one
+    const rows=new Map();
+    sts.forEach(st=>{const y=Math.round(st.parentElement.getBoundingClientRect().top);if(!rows.has(y))rows.set(y,[]);rows.get(y).push(st)});
+    rows.forEach(r=>{if(r.length<2)return;const h=Math.max(...r.map(st=>st.getBoundingClientRect().height));r.forEach(st=>st.style.minHeight=h+'px')});
+  }
+}
+addEventListener('resize',()=>{clearTimeout(pcardFit.t);pcardFit.t=setTimeout(pcardFit,120)});
+if(document.fonts)document.fonts.ready.then(()=>{pcardFit();gridFill()});
+function quoteMark(){
+  for(const C of app.querySelectorAll('.n.c')){
+    if(C.classList.contains('qcard')||C.matches('.ftr'))continue;
+    const ks=posKids(C);
+    const text=ks.find(k=>k.matches('.n.c:not(.btn):not(.pill):not(a)')&&k.querySelector('.t')&&!k.querySelector('.im,.img,a,.btn')&&k.querySelectorAll('.t').length<=3);
+    const photo=ks.find(k=>(k.matches('.n.c')&&k.querySelector('.im.full,.img.full')&&!k.querySelector('.t'))||(k.matches('.n.fx:not(.sv):not(.t)')&&!k.children.length&&V(k,'w')>=150&&V(k,'h')>=150&&/gradient|url/.test(k.style.background+k.style.backgroundImage)));
+    const mark=ks.find(k=>k.matches('.sv.fx:not(.hr)')&&V(k,'w')<=100&&V(k,'h')<=100&&text&&V(k,'y')<V(text,'y')+20&&V(k,'x')<V(text,'x')+V(text,'w')/3);
+    if(!text||!photo||!mark)continue;
+    C.classList.add('qcard');text.classList.add('q-text');photo.classList.add('q-photo');mark.classList.add('q-mark');
+    C.style.setProperty('--qar',(V(photo,'w')/V(photo,'h')).toFixed(3));
+  }
+}
+// Destinations for buttons the Figma export left unlinked, taken from the live site (givesacredheart.org).
+// Per page: [label pattern, url, which match (optional; default all)]. Runs before dead links are neutralised.
+const LIVE={
+  donate:'https://support.givesacredheart.org/campaign/696694/donate',
+  fundraise:'https://support.givesacredheart.org/campaign/fundraise-for-sacred-heart/c709880',
+  eventGuide:'https://givesacredheart.cdn.prismic.io/givesacredheart/06e14442-96c1-424b-a812-4a88684cfe75_SHF-Community-Based-Events-Policies.pdf',
+  fb:'https://www.facebook.com/AscensionSacredHeartFoundation/',ig:'https://www.instagram.com/GiveSacredHeart/',yt:'https://www.youtube.com/@givesacredheart',
+  cmIg:'https://www.instagram.com/shfchangemakers',cmFb:'https://www.facebook.com/changemakersboard',
+  planned:'https://plannedgiving.givesacredheart.org/',vote:'https://support.givesacredheart.org/campaign/heart-to-heart/c819294',
+  golfReg:'https://support.givesacredheart.org/event/24th-annual-charity-golf-classic/e827256',
+  inkind:'https://calendar.google.com/calendar/u/0/appointments/schedules/AcZssZ1cw8ciFSoM9WdyuDILKTdXQGbgyA1o2dPxORukiTfGrUmCC6c-oISeC-psih0t9KaryxpiIYCE'
+};
+const LINKFIX={
+  'our-priorities':[[/^make an impact$/,LIVE.donate],[/^support the campaign$/,LIVE.donate],[/^contact our team$/,'#contact']],
+  'change-makers':[[/donate to change makers/,'https://support.givesacredheart.org/campaign/700533/donate'],[/instagram/,LIVE.cmIg],[/facebook/,LIVE.cmFb]],
+  'change-makers-in-action':[[/donate to change makers/,'https://support.givesacredheart.org/campaign/700533/donate']],
+  'foundation-team':[[/instagram/,LIVE.ig],[/facebook/,LIVE.fb]],
+  'contact':[[/instagram/,LIVE.ig],[/facebook/,LIVE.fb],[/youtube/,LIVE.yt]],
+  'corporate-giving':[[/^give back as an organization$/,LIVE.donate],[/^sponsor an event$/,'#events'],
+    [/^learn more$/,'https://givesacredheart.cdn.prismic.io/givesacredheart/b5857a0e-b2e4-4979-850f-8346b8551dbe_ASHF_Fundraising_Toolkit_2023.pdf',0],[/^learn more$/,'#childrens-miracle-network',1]],
+  'planned-giving':[[/^explore (beneficiary gifts|asset gifts|your options)$/,LIVE.planned]],
+  'more-ways-to-give':[[/^support the campaign$/,'https://support.givesacredheart.org/campaign/702067/donate'],[/^fundraise for sacred heart$/,LIVE.fundraise],[/community event guide/,LIVE.eventGuide]],
+  'fundraise':[[/community event guide/,LIVE.eventGuide],[/^contact our team$/,'#contact']],
+  'shop-for-a-cause':[[/^shop the collection$/,'https://sacredheartfoundation.bonfire.com',0],[/^shop the collection$/,'https://sacredheartfoundation.bonfire.com/product/facility-dog-socks/r5fm',1],
+    [/^shop the necklace$/,'https://sacredheartfoundation.bonfire.com/product/the-heart-of-the-community-necklace/6c44']],
+  'events':[[/^become a sponsor$/,'#corporate-giving']],
+  'volunteer':[[/^volunteer with us$|foundation events volunteer form/,'https://docs.google.com/forms/d/e/1FAIpQLSdm7b4hylyMagVVYR2gfVQIa4v0db6CQWVDRBdyUjJwt7EZeg/viewform'],
+    [/^view upcoming events$/,'#events'],[/^hospital volunteer opportunities$/,'https://healthcare.ascension.org/locations/florida/flpen/pensacola-ascension-sacred-heart-pensacola/volunteer']],
+  'studer-family-childrens-hospital':[[/explore what love builds next/,'https://support.givesacredheart.org/sfch']],
+  'charity-golf-classic':[[/^register today$/,LIVE.golfReg],[/^donate to this event$/,'https://support.givesacredheart.org/give/827256#!/donation/checkout'],
+    [/^sponsor registration$/,LIVE.golfReg+'/register/new/select-tickets'],[/^sponsorship packet$/,'https://givesacredheart.cdn.prismic.io/givesacredheart/mpXTSkYFvk9eFMp9_SHF_CharityGolfClassic_SponsorshipPacket_11-3-2026.pdf']],
+  'bay-gala':[[/^sponsor or donate$/,'https://support.givesacredheart.org/event/the-bay-gala/e721244'],[/^view sponsorship opportunities$/,'https://canva.link/cta4tcg5vrb4kfh']],
+  'radiothon':[[/^sponsor registration$/,LIVE.donate],[/^sponsorship packet$/,'https://givesacredheart.cdn.prismic.io/givesacredheart/ae9_hsBOoF08xVb1_2026RadiothonSponsorshipPacket.pdf']],
+  'heart-to-heart':[[/^vote now|^vote for this piece$/,LIVE.vote]],
+  'story':[[/back to stories/,'#community-impact'],[/^donate to vote$/,LIVE.donate]],
+  'in-kind-gifts':[[/^\d{1,2}$/,LIVE.inkind]]
+};
+// buttons that jump down their own page: [button label, text of the heading to land on]
+const SCROLLFIX={events:[[/^explore upcoming events$/,/^vintage & vine$/i]]};
+function linkFix(slug){
+  for(const [bre,tre] of SCROLLFIX[slug]||[])app.querySelectorAll('a[href="javascript:void(0)"]').forEach(a=>{
+    if(!bre.test(a.textContent.trim().toLowerCase()))return;
+    a.setAttribute('href','#'+slug);
+    a.addEventListener('click',e=>{e.preventDefault();const t=[...app.querySelectorAll('.t')].find(x=>tre.test(x.textContent.trim()));if(!t)return;
+      const s=t.closest('.sec')||t,hd=document.querySelector('#dh'),mh=document.querySelector('#mh'),off=Math.max(hd?hd.offsetHeight*0.64:0,mh?mh.offsetHeight:0)+16;
+      scrollTo({top:s.getBoundingClientRect().top+scrollY-off,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})});
+  });
+  const L=LINKFIX[slug];if(!L)return;
+  const dead=[...app.querySelectorAll('a[href="javascript:void(0)"]')],lab=a=>(a.textContent.trim()||a.getAttribute('aria-label')||'').replace(/\s+/g,' ').toLowerCase();
+  for(const [re,url,n] of L){
+    const m=dead.filter(a=>re.test(lab(a)));
+    (n==null?m:[m[n]]).forEach(a=>{if(!a)return;a.setAttribute('href',url);if(/^https?:/.test(url)){a.target='_blank';a.rel='noopener'}});
+  }
+}
+// leaf shapes (photo frames and the event logo badges): two big rounded corners on one diagonal, the other two square (Figma left a few
+// with small rounded corners). Rewrites the inline radius so it keeps scaling with the page.
+function leafSquare(){
+  app.querySelectorAll('[style*="border-radius"]').forEach(e=>{
+    const m=(e.getAttribute('style')||'').match(/border-radius:\s*((?:calc\(var\(--s\)\*[\d.]+\)\s*){4})/);if(!m)return;
+    const r=[...m[1].matchAll(/\*([\d.]+)\)/g)].map(x=>+x[1]);const mx=Math.max(...r);
+    const big=r.map(v=>v>=mx*.6);if(mx<60||big.filter(Boolean).length!==2||big[0]!==big[2]||big[1]!==big[3])return;
+    if(!r.some((v,i)=>!big[i]&&v>0))return;
+    e.style.borderRadius=r.map((v,i)=>big[i]?`calc(var(--s)*${v})`:'0').join(' ');
+  });
+}
+// headlines with no underline in Figma that should still carry one (Figma node id -> words, colour)
+const UL_ADD={'248:490':['Growing Communities','#bd2196'],'246:265':['Radiothon','#1d4499'],'289:2703':['Who Have Served','#bd2196']};
+function ulAdd(){
+  for(const [id,[words,col]] of Object.entries(UL_ADD)){
+    const t=app.querySelector(`.t[data-id="${id}"],.t[id="${id}"]`);if(!t||t.querySelector('.u'))continue;
+    const s0=t.textContent.replace(/\s+/g,' ').indexOf(words);if(s0<0)continue;
+    // map positions in the whitespace-collapsed text back to the raw text nodes
+    const tw=document.createTreeWalker(t,NodeFilter.SHOW_TEXT),map=[];let n,prevWs=false,ci=0;
+    while((n=tw.nextNode()))for(let k=0;k<n.length;k++){const ws=/\s/.test(n.data[k]);if(ws&&prevWs)continue;map[ci++]=[n,k];prevWs=ws}
+    const a=map[s0],z=map[s0+words.length-1];if(!a||!z)continue;
+    const r=document.createRange();r.setStart(a[0],a[1]);r.setEnd(z[0],z[1]+1);
+    const u=document.createElement('span');u.className='u';u.style.setProperty('--uc',col);
+    try{r.surroundContents(u)}catch(e){u.appendChild(r.extractContents());r.insertNode(u)}
+  }
+}
+let ulCtx=null;
+function ulMark(){
+  const bars=[...app.querySelectorAll('.n.dec.fx')].filter(b=>V(b,'h')>0&&V(b,'h')<=8&&V(b,'w')>=60&&!b.closest('.fh,.frz'));
+  for(const b of bars){
+    const P=posParent(b);if(!P)continue;
+    const bx0=V(b,'x'),bx1=bx0+V(b,'w'),by=V(b,'y');
+    const t=posKids(P).filter(k=>k.matches('.t')&&V(k,'fs')>=32&&by>=V(k,'y')+V(k,'h')*.3&&by<=V(k,'y')+V(k,'h')+30&&Math.min(bx1,V(k,'x')+V(k,'w'))-Math.max(bx0,V(k,'x'))>V(b,'w')*.5)
+      .sort((a,c)=>(by-V(a,'y')-V(a,'h'))**2-(by-V(c,'y')-V(c,'h'))**2)[0];
+    if(!t)continue;
+    b.dataset.ul='';
+    if(t.querySelector('.ul'))continue;
+    const sp=t.querySelector('span')||t,cs=getComputedStyle(sp),fs=V(t,'fs');
+    ulCtx=ulCtx||document.createElement('canvas').getContext('2d');
+    ulCtx.font=`${cs.fontStyle} ${cs.fontWeight} ${fs}px ${cs.fontFamily}`;
+    const ls=parseFloat(sp.style.letterSpacing)||0,lsPx=/em$/.test(sp.style.letterSpacing)?ls*fs:ls;
+    const meas=str=>ulCtx.measureText(str).width+lsPx*str.length;
+    // wrap the text the way the design box does, keeping each word's character offsets
+    const full=t.textContent,W=V(t,'w')+1,lines=[];let i=0;
+    for(const para of full.split('\n')){
+      let line=[],lw=0;const re=/\S+/g;let m;
+      while((m=re.exec(para))){const ww=meas(m[0]),sw=line.length?meas(' '):0;
+        if(line.length&&lw+sw+ww>W){lines.push({ws:line,w:lw});line=[];lw=0}
+        line.push({s:i+m.index,e:i+m.index+m[0].length,x:lw+(line.length?meas(' '):0),w:ww});lw+=(line.length>1?meas(' '):0)+ww}
+      lines.push({ws:line,w:lw});i+=para.length+1;
+    }
+    const lh=V(t,'h')/lines.length,li=Math.max(0,Math.min(lines.length-1,Math.floor((by-V(t,'y'))/lh)));
+    const L=lines[li];if(!L.ws.length)continue;
+    const al=cs.textAlign,off=al==='center'?(V(t,'w')-L.w)/2:al==='right'?V(t,'w')-L.w:0;
+    const rx0=bx0-V(t,'x')-off,rx1=bx1-V(t,'x')-off;
+    const pick=L.ws.filter(w=>Math.min(rx1,w.x+w.w)-Math.max(rx0,w.x)>=w.w*.4);
+    if(!pick.length)continue;
+    const s0=pick[0].s,e0=pick[pick.length-1].e;
+    // wrap characters s0..e0 (they may span several styled spans)
+    const col=(getComputedStyle(b).backgroundImage.match(/rgba?\([^)]+\)/)||[getComputedStyle(b).backgroundColor])[0];
+    const tw=document.createTreeWalker(t,NodeFilter.SHOW_TEXT);let pos=0,n;const parts=[];
+    while((n=tw.nextNode())){const a=pos,z=pos+n.length;pos=z;const s=Math.max(s0,a),e=Math.min(e0,z);if(s<e)parts.push([n,s-a,e-a])}
+    for(const [node,s,e] of parts){let mid=node;if(s>0)mid=node.splitText(s);if(e-s<mid.length)mid.splitText(e-s);
+      const u=document.createElement('span');u.className='ul';u.style.setProperty('--uc',col);u.style.setProperty('--ut',Math.max(.04,V(b,'h')/fs).toFixed(3)+'em');mid.before(u);u.appendChild(mid)}
+  }
+}
+// rows of cards stacked one under another (each its own grid on desktop): below desktop wrap the run in one .rgm grid
+// so the cards tile without holes. The wrapper is display:contents on desktop, so positioning there is untouched.
+function gridMerge(){
+  const isRow=e=>e&&e.matches('.n.c')&&e.children.length===1&&e.firstElementChild.matches('.rg')&&!e.firstElementChild.matches('.spons,.gal,.tl-wrap')&&e.firstElementChild.children.length>0&&!e.style.background&&!e.style.backgroundImage&&!e.style.border;
+    const cw=e=>V(e.firstElementChild,'cw');
+    const lw=g=>!g.matches('.gal,.spons')&&g.children.length>0&&[...g.children].every(k=>k.matches('.n')&&!k.matches('.t,.pcard,.story')&&!k.querySelector('.t'));
+    app.querySelectorAll('.rg').forEach(g=>{if(lw(g))g.classList.add('lw')});
+    const fits=(a,b)=>(a.firstElementChild.matches('.lw')&&b.firstElementChild.matches('.lw'))||Math.abs(cw(a)-cw(b))<=cw(b)*.12;
+  for(const r of [...app.querySelectorAll('.rg')]){
+    const row=r.parentElement;
+    if(!isRow(row)||row.closest('.rgm'))continue;
+    const prev=row.previousElementSibling;
+    if(isRow(prev)&&fits(prev,row))continue; // not the start of a run
+    const run=[row];let nx=row.nextElementSibling;
+    while(isRow(nx)&&fits(nx,row)){run.push(nx);nx=nx.nextElementSibling}
+    if(run.length<2)continue;
+    const w=document.createElement('div');w.className='rgm'+(r.matches('.lw')?' lw':'');
+    const m=r.className.match(/\bn(\d)\b/);if(m)w.dataset.n=m[1];if(r.classList.contains('nar'))w.dataset.nar='';
+    w.style.setProperty('--mcw',cw(row)||300);w.style.setProperty('--mgx',V(r,'gx')||24);w.style.setProperty('--mgy',V(r,'gy')||24);
+    row.before(w);run.forEach(x=>{x.classList.add('rg-row');w.appendChild(x)});
+  }
+}
+// below desktop: when a grid of cards ends on a short row, stretch its last card over the empty columns so the cards
+// tile with no hole. Headshot cards (all one size) and galleries are left alone. Re-run on resize.
+function gridFill(){
+  app.querySelectorAll('.fill-last').forEach(e=>{e.classList.remove('fill-last');e.style.removeProperty('--fspan')});
+  if(desk.matches)return;
+  for(const g of app.querySelectorAll('.rg,.rgm')){
+    if(g.matches('.rgm .rg,.lw')||g.querySelector('.pcard'))continue;
+    const cs=getComputedStyle(g);if(cs.display!=='grid')continue;
+    const cols=cs.gridTemplateColumns.split(' ').filter(Boolean).length;if(cols<2)continue;
+    const items=(g.matches('.rgm')?[...g.querySelectorAll(':scope>.rg-row>.rg>*')]:[...g.children]).filter(k=>getComputedStyle(k).display!=='none'&&getComputedStyle(k).position!=='absolute');
+    if(items.length<2)continue;
+    if(g.matches('.spons')||!items.every(k=>k.matches('.n.c,.im,.img')))continue;
+    // count how many columns the last row uses, from the boxes themselves (some items already span rows)
+    const last=items[items.length-1],top=Math.round(last.getBoundingClientRect().top);
+    const lastRow=items.filter(k=>Math.abs(Math.round(k.getBoundingClientRect().top)-top)<2);
+    const colW=(g.getBoundingClientRect().width+parseFloat(cs.columnGap||0))/cols;
+    const used=lastRow.reduce((a,k)=>a+Math.max(1,Math.round((k.getBoundingClientRect().width+parseFloat(cs.columnGap||0))/colW)),0);
+    if(used>=cols)continue;
+    last.classList.add('fill-last');last.style.setProperty('--fspan',cols-used+1);
+  }
+  // headshot cards stay one size: an odd last card sits centred under the row above
+  for(const g of app.querySelectorAll('.rg,.rgm')){
+    if(!g.querySelector('.pcard'))continue;const cs=getComputedStyle(g);if(cs.display!=='grid')continue;
+    if(cs.gridTemplateColumns.split(' ').filter(Boolean).length!==2)continue;
+    const items=(g.matches('.rgm')?[...g.querySelectorAll(':scope>.rg-row>.rg>*')]:[...g.children]).filter(k=>getComputedStyle(k).display!=='none');
+    if(items.length%2)items[items.length-1].classList.add('fill-last','pc-center');
+  }
+  // sponsor grids: a lone single tier (often just before the full-width multi-logo tiers) is centred on its own row
+  for(const g of app.querySelectorAll('.rg.spons')){
+    if(g.querySelector('.fill-last'))continue;const cs=getComputedStyle(g);if(cs.display!=='grid')continue;
+    const cols=cs.gridTemplateColumns.split(' ').filter(Boolean).length;if(cols<2)continue;
+    const singles=[...g.children].filter(k=>k.matches('.spon:not(.spon-multi)'));
+    if(singles.length%cols)singles[singles.length-1].classList.add('fill-last');
+  }
+}
+addEventListener('resize',()=>{clearTimeout(gridFill.t);gridFill.t=setTimeout(gridFill,140)});
+// a filled card whose first item is a photo, padded on the left but not the right: below desktop the photo sits
+// inside an even border
+function phCard(){
+  app.querySelectorAll('.n.c').forEach(C=>{
+    if(!/gradient|url|#|rgb/.test(C.style.background||''))return;
+    const first=C.firstElementChild;if(!first||!first.matches('.im.ph,.img.ph'))return;
+    if(V(C,'pl')<8||V(C,'pr')>=V(C,'pl')/2)return;
+    C.classList.add('ph-card');first.classList.add('ph-in');
+  });
+}
+// buttons drawn side by side on desktop but split between the text block and the section: one row below desktop.
+// The row is a .ri (display:contents on desktop) and nothing changes position parent, so desktop is untouched.
+function btnPair(){
+  app.querySelectorAll('.sec').forEach(sec=>{
+    const loose=posKids(sec).filter(k=>k.matches('.btn')&&!k.closest('.st'));
+    for(const b of loose){
+      const a=[...sec.querySelectorAll('.st .btn')].find(x=>posParent(x)===sec&&Math.abs(V(x,'y')-V(b,'y'))<10&&!x.parentElement.matches('.ri'));
+      if(!a)continue;
+      const row=document.createElement('div');row.className='ri btnrow';a.before(row);
+      [a,b].sort((p,q)=>V(p,'x')-V(q,'x')).forEach(x=>row.appendChild(x));
+    }
+  });
+}
+// runs after the photo groups are built (below desktop only): see .imbot-sec
+// tablet + phone: a photo group that overlaps a white card on desktop sits in the card's lower half, the card behind it and the photo running past its bottom edge
+function cardPhoto(){
+  if(desk.matches)return;
+  const white=k=>k&&k.matches('.n.c')&&!!k.querySelector('.t')&&/white|#fff\b|#ffffff|255,\s*255,\s*255/i.test(k.style.background||'');
+  app.querySelectorAll('.pg .grp').forEach(g=>{
+    const P=g.querySelector(':scope>.ph');if(!P)return;
+    let sec,card;
+    if(g.parentElement.matches('.pg')){sec=g.previousElementSibling;if(!sec||!sec.matches('.sec'))return;card=posKids(sec).find(white)}   // photo follows the card's section
+    else if(g.parentElement.matches('.sec')&&white(g.nextElementSibling)){sec=g.parentElement;card=g.nextElementSibling}   // photo and card share a section
+    if(!card)return;
+    const A=absBox(P),C=absBox(card);
+    if(!(A.y<C.y+C.h&&A.y+A.h>C.y+C.h&&A.x<C.x+C.w&&A.x+A.w>C.x))return;
+    if(g.parentElement===sec)card.after(g);else{sec.appendChild(g);sec.classList.add('cp-sec')}
+    g.classList.add('cp-grp');card.classList.add('cp-card');
+    S(g,'gov',((V(P,'qy')+V(P,'qh')*.45)*V(g,'gh')/V(g,'gw')).toFixed(4));
+    card.style.setProperty('--gov',g.style.getPropertyValue('--gov'));
+  });
+}
+// phone: grids of reading cards (several lines of body copy, no photo) stack one per row instead of squeezing into two narrow columns
+function longCards(){
+  app.querySelectorAll('.rg').forEach(g=>{
+    const k=[...g.children].filter(e=>e.matches('.n.c'));
+    if(k.length<2||k.length!==g.children.length)return;
+    if(k.every(c=>!c.querySelector('.im,.img,.pcard')&&c.textContent.replace(/\s+/g,' ').trim().length>=180)){
+      g.classList.add('rg-long');
+      // the card's heading (its largest text) loses the desktop line breaks so it runs on as few lines as fit
+      k.forEach(c=>{const ts=[...c.querySelectorAll('.t')];if(!ts.length)return;const h=ts.reduce((a,b)=>V(b,'fs')>V(a,'fs')?b:a);if(ts.every(t=>t===h||V(t,'fs')<V(h,'fs')*.9))h.classList.add('lc-head')});
+    }
+  });
+}
+// story cards (photo, "Read the Story »" tab, headline, summary) are rebuilt with the home page's own card markup,
+// so they look and behave exactly like the home page's Our Stories cards (see .story CSS)
+function storyCards(){
+  app.querySelectorAll('.btn').forEach(b=>{
+    if(!/Read the Story/i.test(b.textContent))return;
+    const img=b.parentElement.closest('.img,.im');if(!img)return;                // the tab sits on the photo
+    const c=img.parentElement.closest('.n.c');if(!c||c.closest('.story'))return;
+    const ts=[...c.querySelectorAll('.t')].filter(t=>!b.contains(t));if(!ts.length)return;
+    const h=ts.reduce((a,x)=>V(x,'fs')>V(a,'fs')?x:a),rest=ts.filter(t=>t!==h);
+    const m=(img.style.backgroundImage||'').match(/url\(["']?([^"')]+)/);
+    const a=document.createElement('a');
+    a.className='n c story';a.setAttribute('style',c.getAttribute('style')||'');
+    a.href=b.getAttribute('href')||'#story';
+    const esc=x=>x.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+    a.innerHTML=`<div class="ph">${m?`<img src="${esc(m[1])}" alt="" loading="lazy" style="object-position:${esc(img.style.backgroundPosition||'50% 50%')}">`:''}</div>`+
+      `<div class="body"><span class="tab">Read the Story <span class="arr">»</span></span><h3>${esc(h.textContent.trim())}</h3>${rest.map(t=>`<p>${esc(t.textContent.trim())}</p>`).join('')}</div>`;
+    c.replaceWith(a);
+  });
+}
+// "Share Your Story" sections use the home page's photo, leaf crop and petal (see .shy CSS); motion-site.js
+// runs the home page's scroll animation on them
+function shareYS(){
+  app.querySelectorAll('.sec').forEach(sec=>{
+    const h=[...sec.querySelectorAll('.t')].find(t=>/^Share Your Story$/i.test(t.textContent.trim())&&V(t,'fs')>=60);if(!h||sec.classList.contains('shy'))return;
+    const ph=[...sec.querySelectorAll('.img.ph,.im.ph')].find(p=>Math.abs(V(p,'w')-V(p,'h'))<V(p,'w')*.1);if(!ph)return;
+    sec.classList.add('shy');ph.classList.add('shy-photo');h.classList.add('shy-h');
+    ph.style.backgroundImage='none';
+    ph.innerHTML='<img src="home/assets/a2649.jpg" alt="A smiling man in a knit beanie">';
+    const st=h.closest('.st');if(st)st.classList.add('shy-copy');
+    // the petal sits behind the headline exactly where the home page puts it: 545px in, 12px up, 110px wide
+    sec.querySelectorAll(':scope>.dec.img,:scope>.dec.im').forEach(d=>{if(V(d,'w')<240&&d.style.backgroundImage)d.remove()});
+    const pe=document.createElement('div');pe.className='n shy-petal';
+    pe.setAttribute('style',`--x:${V(h,'x')+545};--y:${V(h,'y')-12};--w:110;--h:115.05;z-index:${(parseInt(h.style.zIndex)||130)-1}`);
+    pe.innerHTML='<img src="home/assets/e1659.svg" alt="">';
+    sec.appendChild(pe);
+  });
+}
+// headline petals (the three-lobed flower drawn over a headline in the design): moved into the headline, wrapped
+// round the word they overlap, so they stay on that letter when the headline rewraps below desktop
+// the small two-leaf heart above an eyebrow becomes the home page's small three-petal mark (home/assets/ce6eb.svg),
+// in the heart's own colour and at the home page's size (29 wide)
+// outline flowers beside photos: Figma drew them as inside strokes (a mask shows half the stroke). Make the visible
+// line the home page's weight: its flower line is 3.67 in a 707 viewBox drawn 921 wide = 4.78 design units
+function lineWeight(){
+  const LINE=3.67*921/707;
+  app.querySelectorAll('.n.sv>svg path[mask][stroke-width]').forEach(p=>{
+    const sv=p.ownerSVGElement,n=sv.parentElement,vb=sv.viewBox.baseVal;if(!vb||!vb.width)return;
+    const k=Math.max(V(n,'w')/vb.width,V(n,'h')/vb.height);if(!k)return;
+    p.setAttribute('stroke-width',(2*LINE/k).toFixed(2));
+  });
+}
+// Individual Giving: the DAF Direct embed (a screenshot in the design) becomes a clickable prototype of the widget:
+// "What is this?" explainer, sponsor / designation / amount, NEXT -> review -> hand-off note. Nothing is submitted.
+function dafWidget(){
+  const e=app.querySelector('.n.img[style*="311-1214"]');if(!e)return;
+  e.classList.remove('img','im');e.classList.add('daf');e.style.removeProperty('background-image');e.removeAttribute('role');e.setAttribute('aria-label','DAF Direct giving widget (prototype)');
+  const sp=['Schwab Charitable','Fidelity Charitable','Vanguard Charitable','National Philanthropic Trust','BNY Mellon Charitable Gift Fund','Morgan Stanley GIFT','Goldman Sachs Philanthropy Fund','American Endowment Foundation','DAFgiving360','Raymond James Charitable','Ren Charitable Foundation','Other / not listed'];
+  e.innerHTML=`<div class="daf-w"><div class="daf-logo" role="img" aria-label="DAF Direct — Directly connecting donors to charitable causes"></div>
+  <div class="daf-what"><button type="button" class="daf-link" data-a="info">What is this?</button></div><hr class="daf-rule">
+  <form class="daf-form daf-fade" novalidate><label for="daf-sp">Donate now from:</label><select id="daf-sp">${sp.map(x=>`<option>${x}</option>`).join('')}</select>
+  <label for="daf-ds">Designation:</label><input id="daf-ds" type="text" maxlength="80" placeholder="Optional, e.g. Cancer Center">
+  <div class="daf-row"><div><label for="daf-am">Amount:</label><div class="daf-amt"><span>$</span><input id="daf-am" inputmode="decimal" autocomplete="off"></div></div><button type="submit" class="daf-btn">NEXT</button></div>
+  <p class="daf-err" aria-live="polite"></p></form>
+  <div class="daf-step daf-rev" hidden><h4>Review your grant</h4><dl><dt>From</dt><dd data-f="sp"></dd><dt>To</dt><dd>Sacred Heart Foundation</dd><dt>Designation</dt><dd data-f="ds"></dd><dt>Amount</dt><dd data-f="am"></dd></dl>
+  <div class="daf-acts"><button type="button" class="daf-btn ghost-b" data-a="back">Back</button><button type="button" class="daf-btn" data-a="go">Continue</button></div></div>
+  <div class="daf-step daf-done" hidden><h4>Almost there</h4><p class="daf-note">In the live widget, this step opens <b data-f="sp"></b>’s secure sign-in so you can confirm your <b data-f="am"></b> grant recommendation.</p><p style="margin:0 0 4cqw">Sacred Heart Foundation receives your grant directly from your fund sponsor.</p>
+  <div class="daf-acts"><button type="button" class="daf-btn ghost-b" data-a="again">Start over</button></div></div>
+  <div class="daf-info" role="dialog" aria-label="What is DAF Direct?"><button type="button" class="daf-x" data-a="close" aria-label="Close">×</button><h4>What is DAF Direct?</h4>
+  <p>DAF Direct lets you recommend a grant from your donor-advised fund to Sacred Heart Foundation without leaving this page.</p>
+  <p>Choose your fund sponsor, add an optional designation and the amount, then sign in to your sponsor’s account to confirm. Your sponsor sends the grant to us directly.</p>
+  <p>Don’t see your sponsor? You can still recommend a grant through your fund administrator.</p></div></div>`;
+  const q=k=>e.querySelector(k),form=q('.daf-form'),rev=q('.daf-rev'),done=q('.daf-done'),info=q('.daf-info'),am=q('#daf-am'),err=q('.daf-err');
+  const money=v=>'$'+v.toLocaleString('en-US',{minimumFractionDigits:v%1?2:0,maximumFractionDigits:2});
+  const show=el=>{[form,rev,done].forEach(x=>x.hidden=x!==el);el.classList.remove('daf-fade');void el.offsetWidth;el.classList.add('daf-fade')};
+  const fill=()=>{const v=parseFloat(am.value.replace(/[^\d.]/g,''));e.querySelectorAll('[data-f]').forEach(d=>{const f=d.dataset.f;d.textContent=f==='sp'?q('#daf-sp').value:f==='ds'?(q('#daf-ds').value.trim()||'Where the need is greatest'):money(v)})};
+  am.addEventListener('input',()=>{am.value=am.value.replace(/[^\d.,]/g,'');am.parentElement.classList.remove('bad');err.textContent=''});
+  am.addEventListener('blur',()=>{const v=parseFloat(am.value.replace(/[^\d.]/g,''));if(v>0)am.value=v.toLocaleString('en-US',{maximumFractionDigits:2})});
+  form.addEventListener('submit',ev=>{ev.preventDefault();const v=parseFloat(am.value.replace(/[^\d.]/g,''));
+    if(!(v>0)){am.parentElement.classList.add('bad');err.textContent='Please enter a grant amount.';am.focus();return}
+    if(v<50){am.parentElement.classList.add('bad');err.textContent='Most sponsors require a minimum grant of $50.';am.focus();return}
+    fill();show(rev)});
+  e.addEventListener('click',ev=>{const a=ev.target.closest('[data-a]')?.dataset.a;if(!a)return;
+    if(a==='info')info.classList.add('on');if(a==='close')info.classList.remove('on');
+    if(a==='back')show(form);if(a==='go')show(done);if(a==='again'){form.reset();err.textContent='';am.parentElement.classList.remove('bad');show(form)}});
+  e.addEventListener('keydown',ev=>{if(ev.key==='Escape')info.classList.remove('on')});
+}
+// frames that clip their content but draw nothing themselves (no fill, no rounded corners, no image) stop clipping:
+// a short one (a one-line checklist item) otherwise hides its text completely while the text waits 36px lower
+// to slide in, so the text never counts as on screen and never appears (Planned Giving "Firsts and onlys")
+function unclip(){
+  app.querySelectorAll('.n.c').forEach(e=>{const st=e.getAttribute('style')||'';
+    if(!/overflow:\s*hidden/.test(st)||/border-radius|background/.test(st)||e.querySelector(':scope>.bgl,:scope>.img,:scope>.im'))return;
+    e.style.overflow='visible'});
+  // the © line ends flush with the bottom of the page, so it never scrolls far enough in to trigger its slide-up: show it as is
+  app.querySelectorAll('.pg .sec .n.t.one').forEach(t=>{if(/^©/.test(t.textContent.trim()))t.classList.add('no-rv')});
+}
+// sponsor logo walls (desktop): the intro beside the logos (rule, eyebrow, heading, thank-you line) stays in view
+// while the tall column of logos scrolls past: it rides just under the fixed header and stops at the wall's end.
+// The intro boxes are absolutely placed, so CSS sticky can't apply; they are shifted with a transform instead.
+// some Figma frames are taller than their content: the page ends where its last section (the footer) ends
+function pgFit(){app.querySelectorAll('.pg').forEach(pg=>{const ks=[...pg.children].filter(k=>k.matches('.n'));if(!ks.length)return;const end=Math.max(...ks.map(k=>V(k,'y')+V(k,'h')));if(end>0&&end<V(pg,'h'))S(pg,'h',+end.toFixed(2))})}
+// "Learn More" buttons on event cards go to that event's page (matched by the event title above the button)
+const EVENT_PAGES=[[/Radiothon/i,'radiothon'],[/HeART to HeART/i,'heart-to-heart'],[/Golf Classic/i,'charity-golf-classic'],[/Bay Gala/i,'bay-gala']];
+function eventLinks(){
+  let last='';
+  app.querySelectorAll('.pg .t, .pg a.btn').forEach(e=>{
+    if(e.matches('.t')&&V(e,'fs')>=40&&!e.closest('a')){last=e.textContent.trim();return}
+    if(!e.matches('a.btn')||!/^\s*Learn More/i.test(e.textContent))return;
+    const hit=EVENT_PAGES.find(([re])=>re.test(last));if(!hit)return;
+    const href=Chrome.link(hit[1]);if(!href)return;e.href=href;e.removeAttribute('target');
+  });
+}
+// Volunteer "Where You Can Help": the five event tiles become a larger 3 x 2 grid, with a sixth
+// placeholder tile for Tiles of Tomorrow. Desktop coordinates are rewritten; below desktop the logo-wall
+// flex layout already wraps them 3 per row (2 on phones).
+function volGrid(slug){
+  if(slug!=='volunteer'||app.querySelector('.tot-tile'))return;
+  const H=[...app.querySelectorAll('.t')].find(t=>/^Where You Can Help$/.test(t.textContent.trim()));if(!H)return;
+  const sec=H.closest('.sec'),rg=sec&&sec.querySelector('.rg');if(!rg)return;
+  const box=rg.parentElement.closest('.n.c'),tiles=[...rg.children];if(!box||tiles.length!==5)return;
+  const W=V(box,'w'),G=40,CW=(W-2*G)/3,k=CW/303,CH=+(214*k).toFixed(1);
+  // the new tile, built like its neighbours (a rounded card the same size)
+  const t=document.createElement('div');t.className='as n c tot-tile';
+  t.setAttribute('style',`--x:0;--y:0;--w:303;--h:214;z-index:${tiles[4].style.zIndex||1};border-radius:${tiles[4].style.borderRadius||'calc(var(--s)*16)'};background:#BD3A93;overflow:hidden;--g:0;--ml:0;--mr:0`);
+  t.setAttribute('role','img');t.setAttribute('aria-label','Tiles of Tomorrow (placeholder)');
+  t.innerHTML=`<div class="tot-in"><span class="tot-k">Coming Soon</span><span class="tot-h">Tiles of Tomorrow</span></div>`;
+  rg.appendChild(t);rg.classList.remove('n5');rg.classList.add('n6');
+  [...rg.children].forEach((c,i)=>{
+    S(c,'x',+((i%3)*(CW+G)).toFixed(1));S(c,'y',+(Math.floor(i/3)*(CH+G)).toFixed(1));S(c,'w',+CW.toFixed(1));S(c,'h',CH);
+    c.querySelectorAll(':scope>.n').forEach(n=>['x','y','w','h'].forEach(p=>S(n,p,+(V(n,p)*k).toFixed(1))));
+    [c,...c.querySelectorAll('.img')].forEach(n=>{if(n.matches('.img'))n.classList.add('nopx','nph')});
+    if(c.matches('.n.c')){c.classList.add('vt');c.querySelectorAll(':scope>.img.full').forEach(n=>{n.style.setProperty('--pw',CW.toFixed(1));n.style.setProperty('--ph',CH)})}
+  });
+  const add=2*CH+G-V(box,'h');S(box,'h',2*CH+G);
+  [...sec.children].forEach(c=>{if(c!==box&&c.matches('.n')&&V(c,'y')>V(box,'y'))S(c,'y',V(c,'y')+add)});
+  S(sec,'h',V(sec,'h')+add);
+  for(let n=sec.nextElementSibling;n;n=n.nextElementSibling)if(n.style.getPropertyValue('--y'))S(n,'y',V(n,'y')+add);
+  const pg=sec.parentElement;if(pg&&pg.style.getPropertyValue('--h'))S(pg,'h',V(pg,'h')+add);
+}
+// the footer (the page's last section, with the foundation tagline) is marked so nothing in it animates
+// Footer navigation: every page in the header menus, in five columns. Desktop: the logo, blurb and Contact button
+// stack on the left and the columns sit to the right (Figma units); below desktop the columns wrap like the originals.
+const FTR_NAV=[
+  ['About',['who-we-are','our-priorities','board-of-directors','foundation-team','change-makers','change-makers-in-action']],
+  ['Impact',['community-impact','story','annual-reports']],
+  ['Give',['ways-to-give','individual-giving','corporate-giving','planned-giving','in-kind-gifts','shop-for-a-cause','more-ways-to-give','childrens-miracle-network']],
+  ['Get Involved',[['Donate','https://support.givesacredheart.org/campaign/696694/donate'],'events','fundraise','volunteer','share-your-story','contact']],
+  ['Hospitals',['sacred-heart-pensacola','sacred-heart-bay','emerald-coast','sacred-heart-gulf','studer-family-childrens-hospital','cancer-center']]];
+function ftrNav(){
+  const f=app.querySelector('.ftr');if(!f)return;
+  const cols=[...f.querySelectorAll('.st')].filter(s=>/^(GIVE|LEARN|GET INVOLVED)/.test(s.textContent.trim()));if(cols.length<3)return;
+  const tpl=cols[0],bar=tpl.querySelector('.fx'),head=tpl.querySelector('.t:not(.lk)'),lnk=tpl.querySelector('a.lk');if(!bar||!head||!lnk)return;
+  const name=s=>{for(const g of Object.values(SITE.menu||{}))for(const [t,k] of g)if(k===s)return t;return (SITE.titles||{})[s]||s};
+  const X0=790,PITCH=222,W=207,Y0=150.1,ROW=32,LH=20;
+  const out=FTR_NAV.map(([h,items],ci)=>{
+    const st=tpl.cloneNode(false);st.className=ci===FTR_NAV.length-1?'st ae':'st as';st.innerHTML='';
+    const x=X0+ci*PITCH,set=(e,y,hh)=>{e.style.setProperty('--x',x);e.style.setProperty('--y',y);e.style.setProperty('--w',e===b?27:W);e.style.setProperty('--h',hh);e.dataset.y0=y;e.dataset.h0=hh;e.removeAttribute('data-id')};
+    const b=bar.cloneNode(true);set(b,109.3,4);st.appendChild(b);
+    const t=head.cloneNode(true);t.querySelector('span').textContent=h.toUpperCase();set(t,119.3,19);st.appendChild(t);
+    let y=Y0;
+    items.forEach(it=>{const [label,href]=Array.isArray(it)?it:[name(it),'#'+it];
+      const a=lnk.cloneNode(true);a.setAttribute('href',href);a.querySelector('span').textContent=label;a.classList.remove('nw');
+      if(/^https?:/.test(href)){a.target='_blank';a.rel='noopener'}
+      set(a,+y.toFixed(1),LH);st.appendChild(a);y+=ROW});
+    return st});
+  cols[0].before(...out);cols.forEach(c=>c.remove());
+  // left column: blurb and the Contact Us row move under the logo
+  const blurbSt=[...f.querySelectorAll('.st')].find(s=>/Supporting Sacred Heart hospitals since/.test(s.textContent));
+  if(blurbSt){const DX=-439,DY=99.7;blurbSt.querySelectorAll('.n').forEach(e=>{const p=e.parentElement.closest('.n');if(p&&blurbSt.contains(p))return;
+    e.style.setProperty('--x',+(V(e,'x')+DX).toFixed(1));e.style.setProperty('--y',+(V(e,'y')+DY).toFixed(1));e.dataset.y0=V(e,'y');e.dataset.h0=V(e,'h')})}
+  // the logo goes home, like the header's
+  const logo=f.querySelector('.img');if(logo&&!logo.querySelector('a.ftr-home')){const a=document.createElement('a');a.className='ftr-home';a.href='index.html';a.setAttribute('aria-label','Sacred Heart Foundation home');logo.appendChild(a)}
+}
+function ftrMark(){app.querySelectorAll('.pg>.sec').forEach(s=>{if(/Supporting Sacred Heart hospitals since/.test(s.textContent))s.classList.add('ftr')})}
+// Giving pages: the large outline flower in the hero sways slowly back and forth
+const SWAY_PAGES='ways-to-give individual-giving corporate-giving planned-giving events fundraise childrens-miracle-network cmn-champion-nomination in-kind-gifts shop-for-a-cause more-ways-to-give volunteer'.split(' ');
+function heroSway(slug){
+  if(!SWAY_PAGES.includes(slug))return;
+  const hero=[...app.querySelectorAll('.pg>.sec')].find(s=>!s.matches('.fh'));if(!hero)return;
+  hero.querySelectorAll('.n.sv.fx.hr:not(.dec)').forEach(e=>{if(V(e,'w')>=120&&V(e,'h')>=120)e.classList.add('sway')});
+}
+// hospital pages: the two filled leaves beside the hero photo float gently, a little out of step with each other
+const FLOAT_PAGES='sacred-heart-pensacola sacred-heart-bay emerald-coast sacred-heart-gulf studer-family-childrens-hospital cancer-center'.split(' ');
+function leafScroll(){
+  const L=app.querySelectorAll('.leaf-float');if(!L.length)return;
+  const vh=innerHeight;
+  L.forEach(e=>{const r=e.getBoundingClientRect();const p=Math.max(-1,Math.min(1,((r.top+r.height/2)-vh/2)/vh));const f=+(e.style.getPropertyValue('--fr')||1);
+    e.style.translate=`${(f*p*-15).toFixed(1)}px ${(p*54*(f>0?1:.7)).toFixed(1)}px`;e.style.rotate=`${(f*p*-14).toFixed(1)}deg`;});
+}
+let leafRAF=0;addEventListener('scroll',()=>{if(!leafRAF)leafRAF=requestAnimationFrame(()=>{leafRAF=0;leafScroll()})},{passive:true});
+function heroFloat(slug){
+  if(!FLOAT_PAGES.includes(slug))return;
+  const hero=[...app.querySelectorAll('.pg>.sec')].filter(s=>!s.matches('.fh')).sort((p,q)=>V(p,'y')-V(q,'y'))[0];if(!hero)return;
+  [...hero.querySelectorAll(':scope>.n.sv.fx,:scope>.st .n.sv.fx')].filter(e=>!e.matches('.dec')&&e.querySelector('path[fill]')&&V(e,'w')>=40&&V(e,'w')<=260&&V(e,'h')>=40)
+    .forEach((e,i)=>{e.classList.add('leaf-float');e.style.setProperty('--fd',(-i*2.4).toFixed(1)+'s');e.style.setProperty('--fr',(i%2?-1:1))});
+}
+// large light DM Sans quotes with a highlight bar (Studer "Every investment in..."): Figma sets DM Sans at its
+// standard optical size, so lines break where the bar expects them; the bar wipes in from the left on scroll
+function hlQuote(){
+  app.querySelectorAll('.pg .n.t').forEach(q=>{
+    if(V(q,'fs')<40||!/DM Sans/.test(q.style.fontFamily))return;
+    const sec=q.closest('.sec');if(!sec)return;
+    const bar=[...sec.querySelectorAll('.n.fx')].find(b=>!b.children.length&&/linear-gradient/.test(b.style.background)&&V(b,'h')<V(q,'h')/2&&V(b,'w')>V(q,'w')*.6&&V(b,'y')>V(q,'y')&&V(b,'y')<V(q,'y')+V(q,'h')&&Math.abs(V(b,'x')-V(q,'x'))<60);
+    if(!bar)return;
+    q.classList.add('dm-std');bar.classList.add('hl-bar');bar.dataset.draw='';
+  });
+}
+// Figma mask groups exported as two loose pieces: an empty rounded "photo placeholder" box (grey fill + image icon)
+// and the real photo group floating above it unclipped. Move the photo group into the box so the box's shape clips it.
+function maskPhoto(){
+  app.querySelectorAll('.pg>.sec').forEach(sec=>{
+    const boxes=[...sec.querySelectorAll('.n.c')].filter(b=>/border-radius/.test(b.getAttribute('style')||'')&&b.style.overflow==='hidden'&&b.children.length&&[...b.children].every(k=>k.matches('.n.fx')&&!k.children.length));
+    boxes.forEach(box=>{
+      const bx=V(box,'x'),by=V(box,'y'),bw=V(box,'w'),bh=V(box,'h');
+      const grp=[...sec.children].find(g=>g!==box&&g.matches('.n.c')&&!g.contains(box)&&g.querySelector('.img')&&!/border-radius/.test(g.getAttribute('style')||'')
+        &&V(g,'x')<=bx+1&&V(g,'y')<=by+1&&V(g,'x')+V(g,'w')>=bx+bw-1&&V(g,'y')+V(g,'h')>=by+bh-1);
+      if(!grp)return;
+      // the Figma placeholder was flipped horizontally; the export kept the unflipped corner radii
+      if(/The Future of Children.s\s+Care/.test(sec.textContent)){const r=box.style.borderRadius.split(/ (?=calc)/);if(r.length===4)box.style.borderRadius=[r[1],r[0],r[3],r[2]].join(' ')}
+      [...box.children].forEach(k=>k.remove());
+      box.style.background='none';
+      S(grp,'x',+(V(grp,'x')-bx).toFixed(1));S(grp,'y',+(V(grp,'y')-by).toFixed(1));
+      S(grp,'pw',bw);S(grp,'gw',V(grp,'w'));S(grp,'gh',V(grp,'h'));S(grp,'ph',bh);
+      grp.classList.add('mask-in');grp.querySelectorAll('.img').forEach(i=>{S(i,'iw',V(i,'w'));S(i,'ih',V(i,'h'))});grp.querySelectorAll('.img').forEach(i=>i.classList.add('nopx','nph'));
+      box.appendChild(grp);box.classList.add('mask-box');if(box.parentElement.matches('.rg'))box.parentElement.classList.add('mask-rg');
+    });
+  });
+}
+// Board of Directors hero: the intro copy runs wider and the chair's quote card is narrower (desktop design units)
+let BH=[];
+function boardHero(slug){
+  BH=[];
+  if(slug!=='board-of-directors')return;
+  const h=[...app.querySelectorAll('.t')].find(t=>/^Foundation Board/.test(t.textContent.trim()));if(!h)return;
+  const sec=h.closest('.sec'),qt=[...sec.querySelectorAll('.t')].find(t=>/^Serving on the Foundation Board/.test(t.textContent.trim()));if(!qt)return;
+  let q=qt;while(q&&q!==sec&&!(q.matches('.n.c')&&V(q,'w')>900))q=q.parentElement;if(!q||q===sec)return;
+  const D=170;   // how far the copy grows / the card shrinks (desktop design units)
+  const add=(e,k,d)=>{if(e&&e.style.getPropertyValue('--'+k))BH.push([e,k,V(e,k),d])};
+  [...h.parentElement.children].filter(t=>t.matches('.t')&&t!==h&&V(t,'w')<800&&V(t,'h')>40).forEach(t=>{add(t,'w',D);add(t,'fw',D)});
+  add(q,'x',D);add(q,'w',-D);add([...q.querySelectorAll('.n.c')].find(e=>e.querySelector(':scope>.img')),'x',-D);
+  let tx=qt;while(tx&&tx.parentElement!==q&&tx!==q)tx=tx.parentElement;if(tx===q||!tx.matches('.n'))tx=null;
+  if(tx){add(tx,'w',-D);tx.querySelectorAll('.n').forEach(n=>{if(V(n,'w')>D+100){add(n,'w',-D);add(n,'fw',-D)}})}
+  if(!boardHero.on){boardHero.on=1;desk.addEventListener('change',boardApply)}
+  boardApply();
+}
+// desktop only: below 1280 the card stacks and uses the original design numbers
+function boardApply(){BH.forEach(([e,k,v,d])=>S(e,k,+(desk.matches?v+d:v).toFixed(1)));boardFit()}
+// after layout: the narrower quote wraps to more lines, so push the dash + name below it and grow the card upward
+let BF=null;
+function boardFit(){
+  if(BF){BF.forEach(([e,k,v])=>S(e,k,v));BF=null}
+  if(!desk.matches||!BH.length)return;
+  const q=app.querySelector('.qcard'),tx=q&&q.querySelector('.q-text');if(!tx)return;
+  const u=parseFloat(getComputedStyle(app.querySelector('.pg')).getPropertyValue('--u'))||1;
+  const ks=[...tx.querySelectorAll(':scope .n')].filter(k=>k.parentElement.closest('.n')===tx||k.parentElement===tx||k.parentElement.parentElement===tx);
+  const quote=ks.find(k=>k.matches('.t')&&!k.matches('.one'));if(!quote)return;
+  const below=ks.filter(k=>k!==quote&&V(k,'y')>V(quote,'y'));if(!below.length)return;
+  const top=Math.min(...below.map(k=>V(k,'y')));
+  const need=Math.max(0,V(quote,'y')+quote.getBoundingClientRect().height/u+28-top);
+  BF=[];const set=(e,k,v)=>{BF.push([e,k,V(e,k)]);S(e,k,+v.toFixed(1))};
+  if(need){below.forEach(k=>set(k,'y',V(k,'y')+need));set(tx,'h',V(tx,'h')+need);set(q,'h',V(q,'h')+need)}
+  // headshot runs the full height of the white quote box
+  const ph=q.querySelector('.q-photo');if(ph){set(ph,'y',V(tx,'y'));set(ph,'h',V(tx,'h'))}
+  // centre the white box on the intro copy column (eyebrow to last paragraph)
+  const h=[...app.querySelectorAll('.t')].find(t=>/^Foundation Board/.test(t.textContent.trim()));
+  const col=h?[...h.parentElement.children].filter(t=>t.matches('.t')):[];
+  if(col.length){const sr=h.closest('.sec').getBoundingClientRect();const tops=col.map(t=>(t.getBoundingClientRect().top-sr.top)/u),bots=col.map(t=>(t.getBoundingClientRect().bottom-sr.top)/u);
+    const mid=(Math.min(...tops)+Math.max(...bots))/2;set(q,'y',mid-V(tx,'y')-V(tx,'h')/2)}
+}
+// pages whose hero copy sits too far below the nav: pull the copy (and everything after the hero) up by D design units
+const HERO_TRIM={'annual-reports':147};
+function heroTrim(slug){
+  const D=HERO_TRIM[slug];if(!D)return;
+  const pg=app.querySelector('.pg');if(!pg)return;
+  const secs=[...pg.children].filter(s=>s.matches('.sec')&&!s.matches('.fh'));
+  const hero=secs.slice().sort((p,q)=>V(p,'y')-V(q,'y'))[0];if(!hero)return;
+  const mv=(e,k,d)=>{S(e,k,+(V(e,k)+d).toFixed(1));if(k==='y'&&e.dataset.y0!=null)e.dataset.y0=V(e,'y');if(k==='h'&&e.dataset.h0!=null)e.dataset.h0=V(e,'h')};
+  // hero copy (the text stack) and the headline underline move up; the decorative pattern stays where it is
+  hero.querySelectorAll(':scope>.st>.n, :scope>.n.dec').forEach(e=>mv(e,'y',-D));
+  mv(hero,'h',-D);if(hero.style.getPropertyValue('--pt'))mv(hero,'pt',-D);
+  secs.filter(s=>s!==hero&&V(s,'y')>V(hero,'y')).forEach(s=>mv(s,'y',-D));
+  if(pg.style.getPropertyValue('--h'))mv(pg,'h',-D);
+}
+let STICKS=[];
+function sponsorStick(){
+  // put everything back where it came from first (desktop <-> tablet switches, resizes)
+  STICKS.forEach(g=>{g.items.forEach(it=>{S(it.e,'y',it.y);it.parent.insertBefore(it.e,it.next&&it.next.parentElement===it.parent?it.next:null)});g.wrap.remove()});STICKS=[];
+  if(!desk.matches)return;
+  document.body.classList.add('tidy-measure');
+  // hosts: each section, plus sponsor blocks that sit loose in the page (no section of their own): there the
+  // block runs from the heading's group to the next section, positioned against the page itself
+  const hosts=[...app.querySelectorAll('.pg>.sec')].map(sec=>({sec,scope:[sec]}));
+  app.querySelectorAll('.pg').forEach(pg=>{
+    const H=[...pg.querySelectorAll('.t')].find(t=>V(t,'fs')>=44&&/sponsor/i.test(t.textContent)&&!t.closest('.spon,.rg,.sec'));if(!H)return;
+    let top=H;while(top.parentElement!==pg)top=top.parentElement;
+    const scope=[];for(let k=top;k&&!k.matches('.sec');k=k.nextElementSibling)scope.push(k);
+    hosts.push({sec:pg,scope,loose:true});
+  });
+  hosts.forEach(({sec,scope,loose})=>{
+    const inScope=e=>scope.some(k=>k===e||k.contains(e));
+    if(!loose&&sec.getBoundingClientRect().height<innerHeight*1.5)return;
+    const H=scope.flatMap(k=>[k,...k.querySelectorAll('.t')]).find(t=>t.matches('.t')&&V(t,'fs')>=44&&/sponsor/i.test(t.textContent)&&!t.closest('.spon,.rg')&&(!loose||!t.closest('.sec')));if(!H)return;
+    let st=H.parentElement;while(st.parentElement&&st.parentElement!==sec&&st.parentElement.matches('.st'))st=st.parentElement;
+    const abs=e=>getComputedStyle(e).position==='absolute';
+    const els=[...st.querySelectorAll('.n')].filter(e=>{if(!abs(e))return false;for(let p=e.parentElement;p&&p!==st;p=p.parentElement)if(abs(p))return false;return true});
+    if(!els.length)return;
+    const sr=sec.getBoundingClientRect(),u=sr.width/(V(sec,'w')||2240);
+    const top=Math.min(...els.map(e=>V(e,'y'))),bot=Math.max(...els.map(e=>V(e,'y')+V(e,'h')));
+    // the intro may travel until it lines up with the bottom of the last logo card
+    const cards=[...sec.querySelectorAll('.n.c,.img,.im')].filter(c=>!st.contains(c)&&inScope(c)&&c.getBoundingClientRect().width>0);
+    const end=cards.length?(Math.max(...cards.map(c=>c.getBoundingClientRect().bottom))-sr.top)/u:V(sec,'h');
+    if(end-top<=bot-top)return;
+    // a full-width track from the intro's top to the wall's end, holding a natively sticky box the intro's size
+    const wrap=document.createElement('div');wrap.className='stk-track';
+    wrap.style.cssText=`position:absolute;left:0;width:100%;top:calc(var(--u)*${top});height:calc(var(--u)*${end-top});pointer-events:none;z-index:${Math.max(...els.map(e=>+e.style.zIndex||1))}`;
+    const box=document.createElement('div');box.className='stk-box';
+    box.style.cssText=`position:sticky;top:calc(var(--hdr,84px) + 40px);height:calc(var(--u)*${bot-top});width:100%`;
+    wrap.appendChild(box);sec.appendChild(wrap);
+    const items=els.map(e=>({e,parent:e.parentElement,next:e.nextSibling,y:V(e,'y')}));
+    items.forEach(it=>{S(it.e,'y',+(it.y-top).toFixed(2));it.e.style.pointerEvents='auto';box.appendChild(it.e)});
+    STICKS.push({wrap,items});
+  });
+  document.body.classList.remove('tidy-measure');
+  const hb=document.querySelector('header.band');if(hb)document.documentElement.style.setProperty('--hdr',Math.round(hb.getBoundingClientRect().height)+'px');
+}
+addEventListener('resize',()=>{clearTimeout(window.__stkT);window.__stkT=setTimeout(sponsorStick,200)});
+// the few section hearts exported as PNGs ("Donor heart mark") become the same two-leaf vector as every other
+// section heart, so they stay sharp and beat with the rest
+function heartVec(){
+  const leaf=(x,z,d)=>`<div class="n sv fx" style="--x:${x};--y:0;--w:15.3;--h:24;z-index:${z}"><svg width="100%" height="100%" preserveAspectRatio="none" aria-hidden="true" viewBox="0 0 16 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="${d}" fill="#BD3A93"/></svg></div>`;
+  app.querySelectorAll('.n.img[aria-label="Donor heart mark"]').forEach(e=>{
+    const z=+(e.style.zIndex||1);e.classList.remove('img','im');e.classList.add('ig');e.style.removeProperty('background-image');e.removeAttribute('role');e.setAttribute('aria-hidden','true');e.removeAttribute('aria-label');
+    e.innerHTML=leaf(0,z,'M0.824555 0C-0.900538 5.37782 0.098402 11.8287 3.66001 16.6355L3.65232 16.6392C6.31872 20.2726 10.2658 22.9533 14.4985 24.0013C15.8099 19.9199 15.5512 15.221 13.7941 11.0907L13.7864 11.0945C11.4812 5.60121 6.40197 1.38179 0.824555 0Z')+leaf(13.7,z+1,'M14.5008 0C16.2259 5.37782 15.2269 11.8287 11.6653 16.6355L11.673 16.6392C9.0066 20.2726 5.0595 22.9533 0.826815 24.0013C-0.484614 19.9199 -0.225914 15.221 1.5312 11.0907L1.53888 11.0945C3.84284 5.60121 8.92335 1.38179 14.5008 0Z');
+  });
+}
+// every two-leaf heart beats like the home page's Donor Voices heart (keyframes in chrome.css)
+function heartBeat(){
+  app.querySelectorAll('.n.ig').forEach(g=>{const kids=[...g.children];
+    if(kids.length===2&&kids.every(k=>k.matches('.n.sv')&&k.querySelector(':scope>svg')?.getAttribute('viewBox')==='0 0 16 24')){
+      g.classList.add('hb');if(/^(#fff|white|#ffffff)$/i.test(kids[0].querySelector('path')?.getAttribute('fill')||''))g.classList.add('hb-w')}});
+}
+// Form pages: a centred serif title above the form card (Share Your Story; CMN Champion Nomination, where it
+// replaces the small "Nomination Form" eyebrow). On desktop the card (and everything after its section) moves
+// down to make room; below desktop the title simply flows above the card
+// below desktop a contact pill's label stays on one line and shrinks to fit its pill when needed
+function plFit(){app.querySelectorAll('.pl-fit').forEach(t=>{t.style.removeProperty('--plfs');if(desk.matches)return;const need=t.scrollWidth,have=t.clientWidth;if(need>have+1)t.style.setProperty('--plfs',Math.max(11,Math.floor(15*have/need*10)/10)+'px')})}
+addEventListener('resize',()=>requestAnimationFrame(plFit));document.fonts&&document.fonts.ready.then(()=>plFit());
+// two photos stacked in one frame (a cut-out PNG over the photo it was cut from) must not drift apart:
+// they fill their design boxes exactly and skip the scroll parallax
+function layerPics(){
+  app.querySelectorAll('.img,.im').forEach(a=>{
+    if(a.classList.contains('layer'))return;
+    const sec=a.closest('.sec');if(!sec)return;const A=absBox(a);
+    const sib=[...sec.querySelectorAll('.img,.im')].find(b=>{if(b===a||b.contains(a)||a.contains(b))return false;const B=absBox(b);return Math.abs(B.x-A.x)<2&&Math.abs(B.w-A.w)<2&&B.y<A.y+A.h&&A.y<B.y+B.h});
+    if(sib){a.classList.add('layer');sib.classList.add('layer')}
+  });
+}function contactLinks(){
+  const EM=/^[\w.+-]+@[\w-]+(\.[\w-]+)+$/,PH=/^\(?\d{3}\)?[\s.-]?\d{3}[\s.-]?\d{4}$/;
+  app.querySelectorAll('.n.c').forEach(c=>{
+    if(c.closest('a')||c.querySelector('a')||[...c.querySelectorAll('.n.c')].some(k=>k.querySelector('.t')))return;
+    const all=[...c.querySelectorAll('.t')],chev=all.find(e=>/^[>›»→]$/.test(e.textContent.trim())),ts=all.filter(e=>e!==chev);if(ts.length!==1||!chev)return;
+    const v=ts[0].textContent.trim();let href='';
+    if(EM.test(v))href='mailto:'+v;else if(PH.test(v))href='tel:+1'+v.replace(/\D/g,'').slice(-10);else return;
+    const a=document.createElement('a');[...c.attributes].forEach(at=>a.setAttribute(at.name,at.value));
+    a.classList.add('pill-link');a.href=href;a.setAttribute('aria-label',(href[0]==='m'?'Email ':'Call ')+v);
+    while(c.firstChild)a.appendChild(c.firstChild);c.replaceWith(a);
+    chev.classList.add('pl-chev');
+    ts[0].classList.add('pl-fit');
+  });
+  // link buttons with a trailing chevron ("View Report  >") share the contact pills' layout and hover
+  app.querySelectorAll('a.btn:not(.pill):not(.pill-link)').forEach(b=>{const ch=[...b.querySelectorAll('.t')].find(t=>/^[>›»→]$/.test(t.textContent.trim()));if(!ch)return;b.classList.add('pill-link');ch.classList.add('pl-chev')});
+  requestAnimationFrame(()=>requestAnimationFrame(plFit));setTimeout(plFit,600);
+}const FORM_TITLES={'share-your-story':[/Which hospital or location/,'Share Your Story'],'cmn-champion-nomination':[/^First Name$/,'Nomination Form',/^Nomination Form$/],'in-kind-gifts':[/^Your First Name$/,'Donor Information Form',/^Donor Information Form$/i]};
+function formTitle(slug){
+  const cfg=FORM_TITLES[slug];if(!cfg||app.querySelector('.form-h'))return;
+  const lab=[...app.querySelectorAll('.t')].find(e=>cfg[0].test(e.textContent.trim()));if(!lab)return;
+  if(cfg[2]){const eb=[...lab.closest('.sec').querySelectorAll(':scope>.t')].find(e=>cfg[2].test(e.textContent.trim()));if(eb){eb.remove();S(lab.closest('.sec'),'pt',V(lab.closest('.sec').querySelector(':scope>.n.c')||lab,'y'))}}
+  const sec=lab.closest('.sec'),card=[...sec.children].find(c=>c.contains(lab));if(!sec||!card)return;
+  const FS=72,GAP=56,top=V(card,'y'),add=FS+GAP;
+  const h=document.createElement('h1');
+  h.className='as n t one form-h';
+  h.setAttribute('style',`--x:${V(card,'x')};--y:${top};--w:${V(card,'w')};--h:${FS};z-index:${(+card.style.zIndex||8)+1};--fs:${FS};--ft:49;--fm:38;--op:40;line-height:1.0;text-align:center;font-family:'Cormorant Garamond',serif;font-weight:500;--g:0;--ml:0;--mr:0`);
+  h.innerHTML=`<span style="font-family:'Cormorant Garamond',serif;font-weight:500;--fs:${FS};--ft:49;--fm:38;--op:40;line-height:1.0;color:#29439c;">${cfg[1]}</span>`;
+  card.before(h);
+  S(card,'y',top+add);S(sec,'h',V(sec,'h')+add);
+  let n=sec.nextElementSibling;for(;n;n=n.nextElementSibling)if(n.style.getPropertyValue('--y'))S(n,'y',V(n,'y')+add);
+  const pg=sec.parentElement;if(pg&&pg.style.getPropertyValue('--h'))S(pg,'h',V(pg,'h')+add);
+}
+function heartSwap(slug){
+  if(!['change-makers','our-priorities'].includes(slug))return;
+  app.querySelectorAll('.n.ig').forEach(g=>{
+    const kids=[...g.children];
+    if(kids.length!==2||!kids.every(k=>k.matches('.n.sv')&&k.querySelector(':scope>svg')?.getAttribute('viewBox')==='0 0 16 24'))return;
+    const fill=kids[0].querySelector('path').getAttribute('fill')||'#47151D';
+    const W=29,H=+(W*14/16).toFixed(1),dy=(V(g,'h')-H)/2;
+    S(g,'h',H);S(g,'y',V(g,'y')+dy);
+    g.innerHTML=`<div class="n sv fx heart-petal" style="--x:0;--y:0;--w:${W};--h:${H};z-index:${kids[0].style.zIndex||1}"><svg width="100%" height="100%" preserveAspectRatio="none" aria-hidden="true" viewBox="0 0 16 14" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M16 13.5025C15.5173 10.6841 13.492 8.36902 10.8191 7.39108C11.3096 4.66017 10.1768 1.74489 7.99976 0C5.82269 1.74489 4.68988 4.66017 5.18086 7.39108C2.50795 8.36902 0.48271 10.6841 0 13.5025C2.63934 14.5184 5.9205 13.9306 7.99976 12.171C10.079 13.9306 13.3602 14.5184 15.9995 13.5025H16Z" fill="${fill}"/></svg></div>`;
+  });
+}
+// petals pick their word by measuring the headline, so wait until the headline font itself has loaded:
+// measured with a fallback font the words wrap differently and the petal lands on the wrong word
+function petalAttach(){
+  const sp=[...new Set([...app.querySelectorAll('.t')].filter(t=>V(t,'fs')>=40&&t.style.fontFamily).map(t=>`${t.style.fontWeight||400} 40px ${t.style.fontFamily}`))];
+  if(!document.fonts||sp.every(s=>{try{return document.fonts.check(s)}catch(e){return true}}))return petalAttachNow();
+  const pg=app.querySelector('.pg');Promise.all(sp.map(s=>document.fonts.load(s).catch(()=>{}))).then(()=>{if(pg&&pg.isConnected)petalAttachNow()});
+}
+function petalAttachNow(){
+  const heads=[...app.querySelectorAll('.t')].filter(t=>V(t,'fs')>=40&&!t.closest('.frz,.fh'));if(!heads.length)return;
+  const isPetal=e=>{if(e.matches('.shy-petal'))return true;const sv=e.querySelector(':scope>svg');const vb=sv&&sv.viewBox&&sv.viewBox.baseVal;
+    return !!vb&&vb.width>=100&&vb.width<=115&&vb.height>=108&&vb.height<=120&&sv.querySelectorAll('path').length===1};
+  const petals=[...app.querySelectorAll('.n.sv.fx,.shy-petal')].filter(e=>!e.closest('.pt-at,.fh,.frz')&&isPetal(e));
+  for(const P of petals){
+    const A=absBox(P);let H=null,bo=0;
+    for(const t of heads){const B=absBox(t);const ix=Math.min(A.x+A.w,B.x+B.w)-Math.max(A.x,B.x),iy=Math.min(A.y+A.h,B.y+B.h)-Math.max(A.y,B.y);const o=Math.max(0,ix)*Math.max(0,iy);if(o>bo){bo=o;H=t}}
+    if(H&&bo>=A.w*A.h*.04)petalOn(P,H,A);
+  }
+  // the headline font may still be loading: measure again with the real glyphs once it is in
+  if(document.fonts&&document.fonts.status!=='loaded')document.fonts.ready.then(()=>app.querySelectorAll('.pt-at>.pt').forEach(P=>{const m=petalMeasure(P.closest('.t'),P._A,P._B,P._k);if(m)petalSet(P,P._A,P._B,m)}));
+}
+function petalOn(P,H,A){
+  const B=absBox(H),m=petalMeasure(H,A,B);if(!m)return;
+  const ht=petalToks(H),[n,a,b]=ht[m.k]||[];if(!n)return;
+  const at=petalWrap(H,n,a,b);P.classList.add('pt');P._A=A;P._B=B;P._k=m.k;P.dataset.d=[A.x-B.x,A.y-B.y].map(v=>v.toFixed(1)).join(',');
+  petalSet(P,A,B,m);at.appendChild(P);H.parentElement.classList.add('pt-host');
+}
+// wrap word [a,b) of text node n (or the .w word span holding it) in span.pt-at, the petal's anchor
+function petalWrap(H,n,a,b){let at=n.parentElement.closest('.pt-at');if(at&&H.contains(at))return at;at=document.createElement('span');at.className='pt-at';
+  const w=n.parentElement.closest('.w');
+  if(w&&H.contains(w)){w.before(at);at.appendChild(w)}
+  else{const tail=n.splitText(a);tail.splitText(b-a);tail.before(at);at.appendChild(tail)}
+  return at}
+function petalToks(root){const out=[],w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode())){if(n.parentElement.closest('.pt'))continue;const re=/\S+/g;let r;while((r=re.exec(n.data)))out.push([n,r.index,r.index+r[0].length])}return out}
+function petalSet(P,A,B,m){const em=v=>(v/m.fs).toFixed(4)+'em';
+  P.style.setProperty('--pt-l',em(A.x-B.x-m.x));P.style.setProperty('--pt-t',em(A.y-B.y-m.y));P.style.setProperty('--pt-w',em(A.w));P.style.setProperty('--pt-h',em(A.h))}
+// lay the headline out at its design size, off screen, and find the word under the petal (or the box of word k)
+function petalMeasure(H,A,B,k0){
+  const m=document.createElement('div');
+  m.style.cssText=`position:absolute;left:-99999px;top:0;visibility:hidden;--u:1px;--s:1px;width:${V(H,'w')}px;font-size:${V(H,'fs')}px;line-height:${H.style.lineHeight||'normal'};text-align:${H.style.textAlign||'left'};white-space:pre-wrap;font-family:${H.style.fontFamily||'inherit'};font-weight:${H.style.fontWeight||'inherit'};letter-spacing:${H.style.letterSpacing||'normal'}`;
+  m.innerHTML=H.innerHTML;m.querySelectorAll('i,.w').forEach(x=>x.style.cssText+=';transform:none!important;animation:none!important');m.querySelectorAll('[style]').forEach(x=>{const f=parseFloat(x.style.getPropertyValue('--fs'));if(f)x.style.fontSize=f+'px'});
+  document.body.appendChild(m);
+  m.querySelectorAll('.pt').forEach(x=>x.remove());
+  const mt=petalToks(m);
+  const mr=m.getBoundingClientRect(),px=A.x-B.x+A.w/2,py=A.y-B.y+A.h/2;
+  let k=-1,bd=Infinity,box=null;
+  mt.forEach(([n,a,b],i)=>{if(k0!=null&&i!==k0)return;const wr=n.parentElement.closest('.w'),rg=document.createRange();rg.setStart(n,a);rg.setEnd(n,b);const r=wr?wr.getBoundingClientRect():rg.getBoundingClientRect();
+    const x0=r.left-mr.left,y0=r.top-mr.top,dx=Math.max(x0-px,0,px-(x0+r.width)),dy=Math.max(y0-py,0,py-(y0+r.height));
+    const d=Math.hypot(dx,dy)*1000+Math.hypot(x0+r.width/2-px,y0+r.height/2-py);if(d<bd){bd=d;k=i;box={x:x0,y:y0,fs:parseFloat(getComputedStyle(n.parentElement).fontSize)}}});
+  if(k>=0){const [n,a,b]=mt[k],at=petalWrap(m,n,a,b),r=at.getBoundingClientRect();box.x=r.left-mr.left;box.y=r.top-mr.top}
+  m.remove();
+  if(k<0||!box.fs)return null;
+  return {k,x:box.x,y:box.y,fs:box.fs};
+}
+function imBottom(){
+  if(desk.matches)return;
+  app.querySelectorAll('.sec').forEach(sec=>{
+    sec.querySelectorAll(':scope>.rs').forEach(rs=>{
+    const st=rs.querySelector(':scope>.st');if(!st||!st.querySelector('.t'))return;
+    const g=rs.querySelector(':scope>.grp,:scope>.ph');if(!g)return;
+    const P=g.matches('.ph')?g:g.querySelector(':scope>.ph');if(!P)return;
+    const A=absBox(P),B=absBox(sec);if(!B.h)return;
+    if(Math.abs((B.y+B.h)-(A.y+A.h))>B.h*.04)return;
+    g.classList.add('imbot');g.classList.remove('imtop');sec.classList.add('imbot-sec');
+    // content after this row (e.g. a lone button) stays above the photo: the row opens up so the photo can sort last
+    const ks=[...sec.children];if(ks.slice(ks.indexOf(rs)+1).some(c=>!c.matches('.bgl')))rs.classList.add('imbot-flat');
+    if(g.matches('.grp')){const cut=1-(V(P,'qy')+V(P,'qh'));S(g,'gcut',Math.max(0,cut*V(g,'gh')/V(g,'gw')).toFixed(4));if(V(P,'qw')>0){S(g,'gsc',(1/V(P,'qw')).toFixed(4));S(g,'gx0',V(P,'qx').toFixed(4))}}
+    });
+  });
+}
+// coloured sections that touch on desktop keep touching below desktop (no strip of page background between them)
+function secJoin(){
+  const tint=e=>{const b=e.style.background||'';return /gradient|url|rgb|#/.test(b)&&!/#fff(fff)?\b|255,\s*255,\s*255/i.test(b)};
+  app.querySelectorAll('.pg>.sec').forEach(cur=>{
+    const nx=cur.nextElementSibling;if(!nx||!nx.matches('.sec'))return;
+    if(V(nx,'y')>V(cur,'y')+V(cur,'h')+2)return;
+    if(tint(cur)||tint(nx))nx.classList.add('sec-join');
+  });
+}
+function sponsorGrid(){
+  const logo=c=>{const k=posKids(c);return k.length===1&&k[0].matches('.img.full,.im.full')&&!c.querySelector('.t')};
+  const byP=new Map();
+  for(const c of app.querySelectorAll('.n.c')){if(!logo(c)||c.closest('.spons'))continue;const P=posParent(c);if(!P)continue;(byP.get(P)||byP.set(P,[]).get(P)).push(c)}
+  for(const [P,all] of byP){
+    const ws=all.map(c=>V(c,'w')).sort((a,b)=>a-b),mw=ws[ws.length>>1];
+    const cards=all.filter(c=>Math.abs(V(c,'w')-mw)<=mw*.15);   // same-size logo tiles only (not a wide presenting-sponsor panel)
+    if(cards.length<4)continue;
+    const cols=[];cards.forEach(c=>{const col=cols.find(g=>Math.abs(V(g[0],'x')-V(c,'x'))<=10);col?col.push(c):cols.push([c])});
+    if(cols.length<2)continue;
+    const texts=[...P.querySelectorAll('.n.t')].filter(t=>posParent(t)===P);
+    const units=[];
+    for(const col of cols){
+      col.sort((a,b)=>V(a,'y')-V(b,'y'));let prev=-Infinity;
+      for(const c of col){
+        const ts=texts.filter(t=>Math.abs(V(t,'x')-V(c,'x'))<=10&&V(t,'y')<V(c,'y')&&V(t,'y')>=prev&&V(c,'y')-V(t,'y')<240).sort((a,b)=>V(a,'y')-V(b,'y'));
+        units.push({c,ts,y:ts.length?V(ts[0],'y'):V(c,'y'),x:V(c,'x')});prev=V(c,'y')+V(c,'h');
+      }
+    }
+    if(units.filter(u=>u.ts.length).length<units.length*.7)continue;   // a plain logo wall (no per-logo titles): leave it
+    // a text sitting just below a column's last card belongs to nothing here; leave it where it is
+    units.sort((a,b)=>Math.abs(a.y-b.y)<40?a.x-b.x:a.y-b.y);
+    const anchor=[units[0].c,...units[0].ts].reduce((a,b)=>V(a,'y')<=V(b,'y')?a:b);
+    let top=anchor;while(top.parentElement&&top.parentElement!==P&&!top.parentElement.matches('.n'))top=top.parentElement;
+    const grid=document.createElement('div');grid.className='rg spons';top.before(grid);
+    const olds=new Set();
+    // tiers: a titled logo starts a tier; untitled logos after it (same tier, e.g. several "Table" sponsors) join it
+    const tiers=[];units.forEach(u=>{if(u.ts.length||!tiers.length)tiers.push({ts:u.ts,cs:[u.c]});else tiers[tiers.length-1].cs.push(u.c)});
+    for(const t of tiers){
+      const w=document.createElement('div');w.className='st as spon';
+      t.ts.forEach(e=>{olds.add(e.parentElement);w.appendChild(e)});
+      if(t.cs.length>1){w.classList.add('spon-multi');const g=document.createElement('div');g.className='spon-logos';t.cs.forEach(c=>{olds.add(c.parentElement);g.appendChild(c)});w.appendChild(g)}
+      else{olds.add(t.cs[0].parentElement);w.appendChild(t.cs[0])}
+      grid.appendChild(w);
+    }
+    for(let w of olds){while(w&&w!==P&&!w.matches('.n')&&!w.children.length){const up=w.parentElement;w.remove();w=up}}
+  }
+}
+function cardTidy(){
+  for(const st of app.querySelectorAll('.n.c>.st')){
+    const ts=[...st.children].filter(k=>k.matches('.n.t'));if(ts.length<2)continue;
+    const x0=Math.min(...ts.map(t=>V(t,'x')));
+    ts.forEach(t=>{const d=V(t,'x')-x0;if(d>0&&d<=10&&!t.dataset.mlx){t.dataset.mlx=t.style.getPropertyValue('--ml');S(t,'ml',Math.max(0,V(t,'ml')-d))}});
+  }
+  for(const c of app.querySelectorAll('.n.c')){
+    if(V(c,'pb')>0||c.dataset.pbx!=null)continue;
+    const ks=posKids(c);if(!ks.length)continue;
+    const all=[...c.querySelectorAll('.n')].filter(k=>posParent(k)===c||ks.includes(k));
+    const b=all.filter(k=>k.matches('a.btn,.pill')||k.querySelector('a.btn')).sort((a,b)=>V(b,'y')-V(a,'y'))[0];
+    if(!b||all.some(k=>k!==b&&!b.contains(k)&&V(k,'y')>V(b,'y')))continue;   // the button must be the last thing
+    const gap=V(c,'h')-(V(b,'y')+V(b,'h'));
+    if(gap>4&&gap<=60){c.dataset.pbx='0';S(c,'pb',Math.min(gap,V(c,'pt')||gap))}
+  }
+}
+function tlMark(){
+  for(const s of app.querySelectorAll('.n.sv.fx')){
+    if(!(V(s,'w')<=30&&V(s,'h')>V(s,'w')*6))continue;
+    const P=posParent(s);if(!P||!P.matches('.n.c')||P.classList.contains('tl'))continue;
+    P.classList.add('tl');
+    P.querySelectorAll('.n.fx:not(.sv)').forEach(d=>{if(V(d,'w')<=40&&Math.abs(V(d,'w')-V(d,'h'))<=3&&!d.classList.contains('hr'))d.classList.add('hr','tl-dot')});
+    if(P.matches('.sec')){
+      // whole-section timeline: heading row, then the photo, then every time card in one stack
+      // (wrappers are display:contents on desktop, so this only changes the reflowed layout)
+      const lx=V(s,'x'),own=e=>posParent(e)===P;
+      const cards=[...P.querySelectorAll('.n.c')].filter(c=>own(c)&&V(c,'x')>lx).sort((a,b)=>V(a,'y')-V(b,'y'));
+      const pic=[...P.querySelectorAll('.img,.im')].find(own);
+      if(cards.length>=2){
+        const list=document.createElement('div');list.className='st as tl-list';
+        const first=[...P.children].find(c=>c.matches('.rs,.st')&&c.querySelector('.t')&&!cards.some(k=>c===k));
+        const olds=new Set(cards.map(c=>c.parentElement));
+        cards.forEach(c=>list.appendChild(c));
+        if(pic){(first||P.lastElementChild).after(pic);pic.after(list);pic.classList.add('tl-pic')}else (first||P.lastElementChild).after(list);
+        for(let w of olds){while(w&&w!==P&&!w.children.length){const up=w.parentElement;w.remove();w=up}}
+      }
+      continue;
+    }
+    // a card that held its own dot had its padding measured from the dot: give it its siblings' padding
+    const sib=[...P.querySelectorAll('.n.c')].find(c=>!c.querySelector('.tl-dot'));
+    if(sib)P.querySelectorAll('.n.c').forEach(c=>{if(c.querySelector('.tl-dot')){c.dataset.tlPad=c.style.getPropertyValue('--pl')+','+c.style.getPropertyValue('--pt');S(c,'pl',V(sib,'pl'));S(c,'pt',V(sib,'pt'))}});
+    const G=P.parentElement.closest('.rg');
+    if(G&&G.contains(P)&&[...G.children].some(c=>c.matches('.img,.im')))G.classList.add('tl-wrap');
+  }
+}
+function kvSplit(){
+  const near=(a,b)=>Math.abs(V(a,'x')-V(b,'x'))<=12;
+  const pair=r=>{const k=[...r.children];return k.length===2&&k.every(c=>c.matches('.n.t'))?k:null};
+  for(const R of [...app.querySelectorAll('.rs')]){
+    if(R.classList.contains('kv'))continue;
+    const k=[...R.children];if(k.length<3)continue;
+    const c=k[k.length-2],d=k[k.length-1];if(!c.matches('.n.t')||!d.matches('.n.t'))continue;
+    const rows=[];let N=R.nextElementSibling;
+    while(N&&N.matches('.rs')){const p=pair(N);if(!p||!near(p[0],c)||!near(p[1],d))break;rows.push(N);N=N.nextElementSibling}
+    if(!rows.length)continue;
+    const lead=document.createElement('div');lead.className='rs kv-lead';
+    k.slice(0,-2).forEach(e=>lead.appendChild(e));R.before(lead);
+    const cols=`minmax(0,${V(c,'w')}fr) minmax(0,${Math.max(V(d,'x')+V(d,'w'),...rows.map(r=>V(r.lastElementChild,'x')+V(r.lastElementChild,'w')))-V(d,'x')}fr)`;
+    for(const r of [R,...rows]){r.classList.add('kv');r.style.setProperty('--kv',cols)}
+  }
+}
+function eyebrowAlign(){
+  const ts=[...app.querySelectorAll('.t')].filter(t=>!t.closest('.fh,.frz,.btn,.pill'));
+  for(const t of ts){
+    const txt=t.textContent.trim();if(!txt||txt.length>40||V(t,'fs')>22||V(t,'fs')<=0)continue;
+    const sp=t.querySelector('span')||t;
+    if(getComputedStyle(sp).textTransform!=='uppercase'&&txt!==txt.toUpperCase())continue;
+    const P=posParent(t);if(!P)continue;
+    // the text it introduces: the nearest text below it in the same box that overlaps it horizontally
+    const x0=V(t,'x'),x1=x0+V(t,'w'),yb=V(t,'y')+V(t,'h');
+    const below=posKids(P).filter(k=>k!==t&&k.matches('.t')&&V(k,'y')>=yb-4&&V(k,'y')-yb<120&&Math.min(V(k,'x')+V(k,'w'),x1)-Math.max(V(k,'x'),x0)>0)
+      .sort((a,b)=>V(a,'y')-V(b,'y'))[0];
+    if(!below)continue;
+    const want=getComputedStyle(below).textAlign,have=getComputedStyle(t).textAlign;
+    if(want!==have&&/^(left|center|start)$/.test(want)){t.dataset.eyAlign=have;t.style.textAlign=want;sp!==t&&(sp.style.textAlign=want)}
+    if(/^(left|start)$/.test(want)&&/[A-Za-z]/.test(txt)&&V(below,'fs')>=V(t,'fs')*1.4&&V(t,'x')!==V(below,'x')&&Math.abs(V(t,'x')-V(below,'x'))<=10){t.dataset.eyX=V(t,'x');S(t,'x',V(below,'x'))}
+  }
+}
+// tablet + phone: a stat callout (filled box with a big number) that overlaps a photo's edge on desktop stays pinned
+// to that photo, keeping the desktop offsets scaled to the column; the callout keeps its own text layout (height grows to fit)
+let SPINS=[];
+function statPin(){
+  if(SPINS.length||desk.matches)return;
+  const big=e=>[...e.querySelectorAll('.t')].some(t=>/^[$]?\d[\d,.]*\s*[%+]?$/.test(t.textContent.trim()));
+  app.querySelectorAll('.sec').forEach(sec=>{
+    const cs=[...sec.querySelectorAll('.n.c')].filter(c=>/gradient|#|rgb/.test(c.style.background||'')&&c.querySelector('.t')&&big(c)&&!c.closest('.grp,.statpin,.frz')&&!c.querySelector('.ph,.img,.im'));
+    const by=new Map();
+    for(const C of cs){
+      const B=absBox(C);
+      const P=[...sec.querySelectorAll('.ph')].find(p=>{if(p.contains(C)||C.contains(p)||p.closest('.grp,.statpin'))return false;const A=absBox(p);
+        const ox=Math.min(A.x+A.w,B.x+B.w)-Math.max(A.x,B.x),oy=Math.min(A.y+A.h,B.y+B.h)-Math.max(A.y,B.y);
+        return ox>0&&oy>0&&oy<.9*B.h&&B.y>A.y+A.h*.5&&B.w*B.h<A.w*A.h});
+      if(P)(by.get(P)||by.set(P,[]).get(P)).push([C,B]);
+    }
+    for(const [P,list] of by){
+      list.sort((p,q)=>p[1].x-q[1].x);
+      // the cards must sit side by side in one row (none above another)
+      if(list.some(([,B],i)=>i&&B.x<list[i-1][1].x+list[i-1][1].w-2))continue;
+      const A=absBox(P),ux=Math.min(A.x,...list.map(([,B])=>B.x)),uw=Math.max(A.x+A.w,...list.map(([,B])=>B.x+B.w))-ux;
+      const top=Math.min(...list.map(([,B])=>B.y));
+      const w=document.createElement('div');w.className='statpin';
+      S(w,'sp-sx',((A.x-ux)/uw).toFixed(4));S(w,'sp-sw',(A.w/uw).toFixed(4));S(w,'sp-ov',((A.y+A.h-top)/uw).toFixed(4));
+      const row=document.createElement('div');row.className='sp-row';
+      const home=[[P,P.parentElement,P.nextSibling],...list.map(([C])=>[C,C.parentElement,C.nextSibling])];
+      P.before(w);w.append(P,row);P.classList.add('sp-ph');
+      let edge=ux;
+      for(const [C,B] of list){S(C,'sp-cx',((B.x-edge)/uw).toFixed(4));S(C,'sp-cw',(B.w/uw).toFixed(4));edge=B.x+B.w;C.classList.add('sp-c');row.appendChild(C)}
+      SPINS.push({w,home});
+    }
+  });
+}
+function statUnpin(){
+  for(const {w,home} of SPINS.reverse()){for(const [e,par,next] of home.reverse()){e.classList.remove('sp-ph','sp-c');if(next&&next.parentElement===par)par.insertBefore(e,next);else par.appendChild(e)}w.remove()}
+  SPINS=[];
+}function pinUndo(){
+
+
+PINS.forEach(P=>{P.classList.remove('phin');P.querySelectorAll('.pin').forEach(e=>e.classList.remove('pin'))});PINS=[]}
+function grpBuild(){
+  if(GROUPS.length||desk.matches)return;
+  const textless=e=>!e.matches('.t')&&!e.querySelector('.t');
+  const all=[...app.querySelectorAll('.pg .n')].filter(e=>textless(e)&&!e.matches('.bgl,.fh')&&!e.closest('.frz,.rg.gal,.ig,.acc,.sel,.statpin'));
+  const set=new Set(all);
+  // outermost textless boxes, looking past any box that also holds the photo itself (overlays drawn beside it in one wrapper)
+  const outer=(e,P)=>{for(let a=e.parentElement.closest('.n');a&&set.has(a);a=a.parentElement.closest('.n'))if(!a.contains(P))return false;return true};
+  const art=e=>e.matches('.sv,.im')||!!e.querySelector('.sv,.im');  // vectors, images, or boxes holding one (not plain panels)          // outermost textless boxes
+  const photos=[...app.querySelectorAll('.ph')].filter(e=>!e.parentElement.closest('.ph')&&!e.closest('.frz,.rg.gal,.ig,.statpin')).sort((a,b)=>zOf(a)-zOf(b));
+  const used=new Set();
+  for(const P of photos){
+    if(used.has(P))continue;
+    const A=absBox(P),sec=P.closest('.sec')||app,ov=[];
+    const cards=[];for(let K=P.parentElement.closest('.n.c');K&&K!==sec&&sec.contains(K);K=K.parentElement.closest('.n.c'))if(/gradient|url|#|rgb/.test(K.style.background||''))cards.push(K);
+    for(const c of all){
+      if(c===P||used.has(c)||c.contains(P)||P.contains(c)||!sec.contains(c)||!outer(c,P))continue;
+      if(c.matches('.ph')&&zOf(c)<zOf(P))continue;
+      // something stacked under a filled card that holds the photo is hidden by that card on desktop: not an overlay
+      if(cards.some(K=>!K.contains(c)&&zOf(c)<zOf(K)))continue;                                  // a photo underneath is the base, not an overlay
+      const B=absBox(c);if(!B.w||!B.h||B.w*B.h>2.5*A.w*A.h)continue;
+      const ox=Math.min(A.x+A.w,B.x+B.w)-Math.max(A.x,B.x),oy=Math.min(A.y+A.h,B.y+B.h)-Math.max(A.y,B.y);
+      // art (vectors, images) overlapping a quarter or more; a plain panel only when it sits behind the photo, all but covered by it
+      if(ox>0&&oy>0&&(art(c)?ox*oy>=.25*B.w*B.h:zOf(c)<zOf(P)&&ox*oy>=.9*B.w*B.h))ov.push([c,B]);
+    }
+    if(!ov.length)continue;
+    const items=[[P,A],...ov];
+    const ux=Math.min(...items.map(([,b])=>b.x)),uy=Math.min(...items.map(([,b])=>b.y));
+    const uw=Math.max(...items.map(([,b])=>b.x+b.w))-ux,uh=Math.max(...items.map(([,b])=>b.y+b.h))-uy;
+    const g=document.createElement('div');g.className='grp';S(g,'gw',uw);S(g,'gh',uh);if(uh/uw>1.4)g.classList.add('ph-tall');
+    for(const cl of ['as','ac','ae'])if(P.classList.contains(cl))g.classList.add(cl);
+    const home=items.map(([e])=>[e,e.parentElement,e.nextSibling]);
+    P.before(g);
+    items.sort((a,b)=>zOf(a[0])-zOf(b[0])).forEach(([e,b])=>{S(e,'qx',(b.x-ux)/uw);S(e,'qy',(b.y-uy)/uh);S(e,'qw',b.w/uw);S(e,'qh',b.h/uh);g.appendChild(e);used.add(e);
+      // anything nested inside a grouped box keeps its desktop spot within that box
+      e.querySelectorAll('.n').forEach(k=>{const pp=posParent(k);S(k,'qx',V(k,'x')/V(pp,'w'));S(k,'qy',V(k,'y')/V(pp,'h'));S(k,'qw',V(k,'w')/V(pp,'w'));S(k,'qh',V(k,'h')/V(pp,'h'))})});
+    if(P.classList.contains('imtop'))g.classList.add('imtop');
+    GROUPS.push({g,home});
+  }
+}
+function grpUndo(){
+  for(const {g,home} of GROUPS.reverse()){for(const [e,par,next] of home.reverse()){if(next&&next.parentElement===par)par.insertBefore(e,next);else par.appendChild(e)}g.remove()}
+  GROUPS=[];
+}
+// tablet + phone: a row of text beside an image that has wrapped into a single column shows the image first
+const isImgCol=e=>!e.matches('.t')&&!e.querySelector('.t')&&(e.matches('.im:not(.bgl)')||!!e.querySelector('.im:not(.bgl)'));
+function imgTop(){
+  const rows=[...app.querySelectorAll('.rs')];
+  rows.forEach(rs=>[...rs.children].forEach(k=>k.classList.remove('imtop')));
+  if(desk.matches)return;
+  rows.forEach(rs=>{
+    const k=[...rs.children].filter(c=>c.offsetParent!==null||getComputedStyle(c).display!=='none');
+    const im=k.filter(isImgCol);if(im.length!==1||k.length<2||k.indexOf(im[0])===0||im[0].classList.contains('imbot'))return;
+    // stacked = every column starts below the one before it ends (no two side by side)
+    const R=k.map(c=>c.getBoundingClientRect());
+    if(R.every((r,i)=>!i||r.top>=R[i-1].bottom-2))im[0].classList.add('imtop');
+  });
+}
+let imT;const imReflow=()=>{clearTimeout(imT);imT=setTimeout(()=>{imgTop();tidy()},120)};
+// tablet + phone: text+image sections read image first, then eyebrow/heading/copy, then the button, with even spacing.
+// imFirst lifts the section's one main photo above its text; tidy() hides empty spacer frames and sets the
+// photo->text and copy->button gaps to fixed values (measured, so it works whatever the section's nesting).
+let TIDY=[];
+const tidyCSS=document.createElement('style');tidyCSS.textContent='.tidy-measure *{translate:none!important}.tidy-measure *:not(svg *):not([data-draw]):not([data-uw]){transition:none!important}';document.head.appendChild(tidyCSS);
+function secParts(sec){
+  const vis=e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&getComputedStyle(e).display!=='none'};
+  const skip='.story,.pcard,.frz,.acc,.rg.gal,.qcard';
+  const hs=[...sec.querySelectorAll('.t')].filter(t=>V(t,'fs')>=44&&vis(t)&&!t.closest('.grp,.statpin,.ph,'+skip));
+  if(hs.length!==1)return null;
+  const ims=[...sec.querySelectorAll('.statpin,.grp,.ph')].filter(e=>!e.parentElement.closest('.statpin,.grp,.ph')&&vis(e)&&e.getBoundingClientRect().width>150&&!e.closest(skip));
+  return {H:hs[0],P:ims.length===1?ims[0]:null,vis};
+}
+function imFirst(){
+  app.querySelectorAll('.imfirst').forEach(e=>e.classList.remove('imfirst'));
+  if(desk.matches)return;
+  app.querySelectorAll('.pg>.sec').forEach(sec=>{
+    const p=secParts(sec);if(!p||!p.P)return;const {H,P}=p;
+    if(P.closest('.imbot,.herotop,.tl-pic')||P.querySelector('.imbot'))return;
+    if(P.getBoundingClientRect().top<H.getBoundingClientRect().top)return;
+    let A=P.parentElement;while(A&&!A.contains(H))A=A.parentElement;if(!A||!sec.contains(A))return;
+    const chain=[];for(let e=P;e&&e!==A;e=e.parentElement)chain.push(e);
+    const C=chain[chain.length-1];
+    // only when the siblings are stacked in one column (not side by side)
+    const kids=[...A.children].filter(k=>!k.matches('.bgl')&&p.vis(k));
+    const R=kids.map(k=>k.getBoundingClientRect());
+    const cR=C.getBoundingClientRect();if(R.some((r,i)=>kids[i]!==C&&r.bottom>cR.top+2&&r.top<cR.bottom-2))return;
+    if(!/flex|grid/.test(getComputedStyle(A).display))return;
+    chain.forEach(e=>{if(e.parentElement.children.length>1)e.classList.add('imfirst')});
+  });
+}
+function tidy(){
+  for(const [e,p] of TIDY)e.style.removeProperty(p);TIDY=[];
+  app.querySelectorAll('.ghost').forEach(e=>e.classList.remove('ghost'));
+  app.querySelectorAll('.nofill').forEach(e=>e.classList.remove('nofill'));
+  app.querySelectorAll('.ff,.ff-box,.ff-row').forEach(e=>e.classList.remove('ff','ff-box','ff-row'));
+  imFirst();
+  if(desk.matches)return;
+  // an invisible wrapper box (no fill, border or shadow) directly inside a section shouldn't add its own side
+  // padding on top of the section's, or its content sits further in than every other section
+  app.querySelectorAll('.pg>.sec>.c').forEach(e=>{
+    if(e.querySelector(':scope>.bgl')||!(parseFloat(getComputedStyle(e.parentElement).paddingLeft)>0))return;const c=getComputedStyle(e);
+    if(c.backgroundImage!=='none'||c.backgroundColor!=='rgba(0, 0, 0, 0)'||parseFloat(c.borderLeftWidth)||parseFloat(c.borderTopWidth)||c.boxShadow!=='none')return;
+    if(parseFloat(c.paddingLeft)>0||parseFloat(c.paddingRight)>0)e.classList.add('nofill');
+  });
+  const set=(e,p,v)=>{e.style.setProperty(p,v+'px','important');TIDY.push([e,p])};
+  // empty spacer frames (no fill, no content) only add stray gaps once the layout stacks
+  app.querySelectorAll('.pg>.sec .n.fx').forEach(e=>{
+    if(e.children.length||e.closest('.grp,.ph,.statpin,.ri,.rb,.frz'))return;
+    const st=e.getAttribute('style')||'';if(/background|border/.test(st))return;
+    const c=getComputedStyle(e);if(c.backgroundImage!=='none'||c.backgroundColor!=='rgba(0, 0, 0, 0)'||parseFloat(c.borderTopWidth)||parseFloat(c.borderLeftWidth))return;
+    const h=e.getBoundingClientRect().height;if(h>0&&h<=100)e.classList.add('ghost');
+  });
+  // form fields (a label above a drawn input box): every box spans its column and fields sit an even distance apart
+  app.querySelectorAll('.pg .n.fx').forEach(b=>{
+    if(b.children.length||!/inset 0 0 0/.test(b.getAttribute('style')||''))return;
+    const lab=b.previousElementSibling;if(!lab||!lab.matches('.t'))return;
+    const st=b.parentElement;b.classList.add('ff-box');st.classList.add('ff');
+  });
+  app.querySelectorAll('.pg .n.c.sel').forEach(b=>{const lab=b.previousElementSibling;if(lab&&lab.matches('.t')){b.classList.add('ff-box');b.parentElement.classList.add('ff')}});
+  app.querySelectorAll('.pg .rs').forEach(r=>{const k=[...r.children].filter(c=>!c.matches('.bgl'));if(k.length>1&&k.every(c=>c.matches('.ff')))r.classList.add('ff-row')});
+  // radio / checkbox rows: the little circle sits on the middle of its label's first line
+  app.querySelectorAll('.pg .t').forEach(t=>{const n=t.nextElementSibling;if(!n||!n.matches('.t'))return;const fs=parseFloat(getComputedStyle(t).fontSize),nf=parseFloat(getComputedStyle(n).fontSize);if(fs>=28&&nf<=22&&parseFloat(getComputedStyle(n).marginTop)<10)set(n,'margin-top',10)});   // big heading -> body text: at least 10px
+  app.querySelectorAll('.pg .rs.rb').forEach(r=>{const k=[...r.children];if(k.length!==2||!k[0].matches('.n.fx')||k[0].children.length||!k[1].matches('.t'))return;
+    const ih=k[0].getBoundingClientRect().height,lh=parseFloat(getComputedStyle(k[1]).lineHeight);if(!ih||!lh||ih>20)return;set(k[0],'margin-top',Math.max(0,(lh-ih)/2))});
+  // checklists (a card of icon + text rows): icon on the first line of wrapped text, no leftover design padding
+  // around each row, even padding inside the card, and the lines just above/below the card flush with its edge
+  app.querySelectorAll('.pg .ri').forEach(ri=>{
+    const k=[...ri.children];if(k.length!==2||!k[0].matches('.sv.fx')||!k[1].matches('.t')||ri.closest('a,.btn,.pill-link'))return;
+    const ic=k[0],t=k[1],ih=ic.getBoundingClientRect().height,lh=parseFloat(getComputedStyle(t).lineHeight);
+    if(!ih||!lh||ih>lh*1.3)return;
+    ri.style.setProperty('align-items','flex-start','important');TIDY.push([ri,'align-items']);
+    set(ic,'margin-top',Math.max(0,(lh-ih)/2));
+    const item=ri.parentElement;if(item&&item.matches('.n.c')&&item.children.length<=2){set(item,'padding-bottom',0);set(item,'padding-right',0)}
+  });
+  app.querySelectorAll('.pg .n.c').forEach(card=>{
+    const rows=[...card.children].filter(c=>c.matches('.n.c')&&c.querySelector(':scope>.ri>.sv.fx+.t'));if(rows.length<3)return;
+    const c=getComputedStyle(card),pl=parseFloat(c.paddingLeft),pr=parseFloat(c.paddingRight);if(pr<pl)set(card,'padding-right',pl);
+    // the card and the lines around it span the column, flush left
+    card.style.setProperty('align-self','stretch','important');TIDY.push([card,'align-self']);card.style.setProperty('max-width','none','important');TIDY.push([card,'max-width']);
+    card.style.setProperty('width','auto','important');TIDY.push([card,'width']);set(card,'margin-left',0);set(card,'margin-right',0);
+    [...card.parentElement.children].forEach(sib=>{if(sib!==card&&sib.matches('.t')&&parseFloat(getComputedStyle(sib).marginLeft)>0)set(sib,'margin-left',0)});
+  });
+  app.classList.add('tidy-measure');
+  const W=app.clientWidth, T=Math.round(Math.min(36,Math.max(20,W*.05))), B=Math.round(Math.min(22,Math.max(16,W*.03)));
+  const R=e=>e.getBoundingClientRect();
+  app.querySelectorAll('.pg>.sec').forEach(sec=>{
+    const p=secParts(sec);if(!p)return;const {H,P,vis}=p;const hr=R(H);
+    const leaves=[...sec.querySelectorAll('.t,a.btn,.n.fx:not(.ghost)')].filter(e=>vis(e)&&!e.closest('.story,.pcard,.grp,.statpin,.ph')&&!(e.matches('.t')&&e.closest('a.btn')));
+    // photo -> first line of text below it
+    if(P&&!P.matches('.statpin,.tl-pic,.shy-photo')&&!P.closest('.imbot')&&R(P).bottom<=hr.top+2){
+      const pb=R(P).bottom;
+      const below=leaves.filter(e=>R(e).top>=pb-2).sort((a,b)=>R(a).top-R(b).top)[0];
+      if(below&&R(below).top<=hr.top+1){const cur=R(below).top-pb;if(Math.abs(cur-T)>1)set(P,'margin-bottom',parseFloat(getComputedStyle(P).marginBottom)+T-cur)}
+    }
+    // copy -> button directly under it
+    const btn=[...sec.querySelectorAll('a.btn')].filter(b=>vis(b)&&!b.closest('.story,.pcard,.grp,.statpin,.ph,form,.form-sub')&&!(b.parentElement&&b.parentElement.querySelector('.ff-box,.field'))&&R(b).top>hr.bottom).sort((a,b)=>R(a).top-R(b).top)[0];
+    if(!btn)return;const br=R(btn);
+    const L=leaves.filter(e=>e.matches('.t')&&!btn.contains(e)&&R(e).bottom<=br.top+2&&R(e).top>=hr.top).sort((a,b)=>R(b).bottom-R(a).bottom)[0];
+    if(!L)return;const lr=R(L);const cur=br.top-lr.bottom;if(cur>220)return;
+    // nothing else (photo, card) between the copy and the button
+    const mid=[...sec.querySelectorAll('.ph,.grp,.statpin,[data-card],.story,input,textarea,select,.ff-box,.rs.rb')].some(e=>vis(e)&&R(e).top<br.top-2&&R(e).bottom>lr.bottom+2);if(mid)return;
+    let E=btn;const par=btn.parentElement;if(par&&par!==sec&&[...par.children].filter(k=>k!==btn&&!k.matches('.bgl')&&vis(k)).some(k=>Math.abs(R(k).top-br.top)<8))E=par;
+    if(Math.abs(cur-B)>1)set(E,'margin-top',parseFloat(getComputedStyle(E).marginTop)+B-cur);
+    const al=getComputedStyle(L).textAlign;const er=R(E);
+    if(al==='center'){const dx=(er.left+er.width/2)-(lr.left+lr.width/2);if(E===btn&&Math.abs(dx)>2&&er.width<lr.width)set(E,'margin-left',parseFloat(getComputedStyle(E).marginLeft)-dx)}
+    else if(al!=='right'){const dx=er.left-lr.left;if(Math.abs(dx)>2&&Math.abs(dx)<80)set(E,'margin-left',parseFloat(getComputedStyle(E).marginLeft)-dx)}
+  });
+  // any other lone pill button sitting just off the left edge of a left-aligned section's text
+  app.querySelectorAll('.pg>.sec').forEach(sec=>{
+    const p=secParts(sec);if(!p||/center|right/.test(getComputedStyle(p.H).textAlign))return;const hl=R(p.H).left;
+    sec.querySelectorAll('a.btn.pill').forEach(b=>{
+      if(TIDY.some(([e])=>e===b||e.contains(b))||b.closest('.story,.pcard,.grp,.statpin,.ph,form,.form-sub,.ri,.rb')||(b.parentElement&&b.parentElement.querySelector('.ff-box,.field'))||!p.vis(b))return;
+      const r=R(b);if(r.width<80)return;const dx=r.left-hl;
+      if([...b.parentElement.children].some(k=>k!==b&&p.vis(k)&&Math.abs(R(k).top-r.top)<8))return;
+      if(dx>2&&dx<=40)set(b,'margin-left',parseFloat(getComputedStyle(b).marginLeft)-dx);
+    });
+  });
+  // checklist rows: the tick sits centred on the first line of its text, rows evenly spaced
+  app.querySelectorAll('.pg .rs.rb').forEach(r=>{
+    const ic=r.firstElementChild,tx=[...r.children].find(c=>c.matches('.t'));if(!ic||!tx||!ic.matches('.sv,.fx,.ig')||r.matches(':has(>.tl-dot)'))return;
+    const ih=ic.getBoundingClientRect().height,lh=parseFloat(getComputedStyle(tx).lineHeight);if(!ih||!lh||ih>lh*1.6)return;
+    set(ic,'margin-top',Math.max(0,(lh-ih)/2));
+    const p=r.previousElementSibling;if(p&&p.matches('.rs.rb'))set(r,'margin-top',10);
+  });
+  // a lone pill button straight under left-aligned copy lines up with that copy
+  app.querySelectorAll('.pg a.btn.pill').forEach(b=>{
+    const r=b.getBoundingClientRect();if(!r.width||b.closest('.ri,.rs,.frz,.form-sub')||(b.parentElement&&b.parentElement.querySelector('.ff-box,.field')))return;
+    let s=b.previousElementSibling;while(s&&!s.getBoundingClientRect().width)s=s.previousElementSibling;
+    if(!s||!s.matches('.t')||/center|right/.test(getComputedStyle(s).textAlign))return;
+    const dx=r.left-s.getBoundingClientRect().left;if(Math.abs(dx)>2&&Math.abs(dx)<=40)set(b,'margin-left',parseFloat(getComputedStyle(b).marginLeft)-dx);
+  });
+  app.classList.remove('tidy-measure');
+}
+let tdT;const tidySoon=()=>{clearTimeout(tdT);tdT=setTimeout(tidy,160)};
+
+// tablet + phone: the first content section shows its main image first (lifted to the front at every level up to the section)
+function heroTop(){
+  app.querySelectorAll('.herotop').forEach(e=>e.classList.remove('herotop'));
+  if(desk.matches)return;
+  const sec=[...app.querySelectorAll('.pg>.n')].find(s=>!s.matches('.fh,.hr,.bgl')&&getComputedStyle(s).display!=='none');if(!sec)return;
+  const vis=e=>{const r=e.getBoundingClientRect();return r.width>150&&r.height>0};
+  const im=[...sec.querySelectorAll('.grp,.ph')].find(e=>!e.parentElement.closest('.grp,.ph')&&vis(e));if(!im)return;
+  for(let e=im;e&&e!==sec;e=e.parentElement)if(e.parentElement&&e.parentElement.children.length>1)e.classList.add('herotop');
+}
+// accordion panels (frames with a Toggle layer): open by default as designed, click the title or toggle to close.
+// Desktop is absolutely positioned, so closing a panel shortens it and moves what sits below it up,
+// then shortens each enclosing box (section, page) by however much its content got shorter.
+const desk=matchMedia('(min-width:1280px)');
+const V=(e,k)=>parseFloat(e.style.getPropertyValue('--'+k))||0, S=(e,k,v)=>e.style.setProperty('--'+k,v);
+const posParent=e=>e.parentElement&&e.parentElement.closest('.n,.pg');
+const posKids=P=>[...P.querySelectorAll('.n')].filter(x=>posParent(x)===P);
+const decor=e=>!e.matches('.t')&&!e.querySelector('.t');
+function shrink(el,newH){
+  const oldH=V(el,'h'),d=oldH-newH;S(el,'h',newH);
+  const P=posParent(el);if(!P||d<=0)return;
+  const kids=posKids(P),nd=kids.filter(k=>!decor(k)||k===el);
+  const cb=()=>Math.max(...nd.map(k=>V(k,'y')+V(k,'h')));
+  const ex=k=>Math.min(V(k,'x')+V(k,'w'),V(el,'x')+V(el,'w'))-Math.max(V(k,'x'),V(el,'x'))>0;
+  S(el,'h',oldH);const oldCB=cb();S(el,'h',newH);
+  // text moves up; so do textless boxes (form inputs, radio dots) lying within the shrunk element's width
+  const within=k=>V(k,'x')>=V(el,'x')-2&&V(k,'x')+V(k,'w')<=V(el,'x')+V(el,'w')+2;
+  const moved=new Set();
+  for(const k of kids)if(k!==el&&(!decor(k)||within(k))&&V(k,'y')>=V(el,'y')+oldH-2&&ex(k)){S(k,'y',V(k,'y')-d);moved.add(k)}
+  const pd=oldCB-cb();if(pd<=0)return;
+  const ph=V(P,'h'),ov=(a,b)=>Math.min(V(a,'x')+V(a,'w'),V(b,'x')+V(b,'w'))-Math.max(V(a,'x'),V(b,'x'))>0;
+  // decoration anchored to the bottom moves up with it, but never onto text or buttons
+  for(const k of kids)if(k!==el&&decor(k)&&!moved.has(k)&&V(k,'y')>ph/2){let s=pd;for(const n of nd)if(n!==el&&ov(n,k)&&V(n,'y')<V(k,'y'))s=Math.min(s,V(k,'y')-V(n,'y')-V(n,'h')-16);if(s>0)S(k,'y',V(k,'y')-s)}
+  // sections whose leaf sprigs are drawn to hang over into the next section are never clipped
+  if(P.matches('.n')&&!P.matches('.sec')){P.style.overflow='hidden';P.dataset.clip=1}
+  shrink(P,ph-pd);
+}
+function accLayout(){
+  app.querySelectorAll('[data-y0]').forEach(e=>{S(e,'y',e.dataset.y0);S(e,'h',e.dataset.h0)});
+  app.querySelectorAll('[data-clip]').forEach(e=>{e.style.overflow='';delete e.dataset.clip});
+  if(!desk.matches)return;
+  app.querySelectorAll('.n,.pg').forEach(e=>{if(e.dataset.y0==null){e.dataset.y0=V(e,'y');e.dataset.h0=V(e,'h')}});
+  app.querySelectorAll('.sel').forEach(p=>shrink(p,SEL_H));
+  app.querySelectorAll('.acc.closed').forEach(p=>{const hc=V(p,'hc');p.querySelectorAll('.acc-hd,.acc-tg').forEach(e=>S(e,'y',(hc-V(e,'h'))/2));shrink(p,hc)});
+}
+// Figma-drawn select fields: collapse to a single-line field; clicking it opens the option list as a dropdown.
+const SEL_H=64;
+function selInit(){
+  app.querySelectorAll('.n.c').forEach(box=>{
+    const ts=[...box.querySelectorAll('.t')].filter(t=>t.parentElement.closest('.n')===box);
+    const ph=ts.find(t=>t.textContent.trim()==='Select…'),ar=ts.find(t=>t.textContent.trim()==='▾');
+    const src=ts.find(t=>t!==ph&&t!==ar&&t.textContent.includes('\n'));
+    if(!ph||!ar||!src||box.classList.contains('sel'))return;
+    box.classList.add('sel');ar.classList.add('sel-ar');src.classList.add('sel-src');
+    // vertically centre placeholder + arrow in the closed field
+    [ph,ar].forEach(e=>S(e,'y',(SEL_H-V(e,'h'))/2));
+    const lbl=box.previousElementSibling&&box.previousElementSibling.textContent.trim().replace(/\*$/,'');
+    box.tabIndex=0;box.setAttribute('role','combobox');box.setAttribute('aria-haspopup','listbox');box.setAttribute('aria-expanded','false');if(lbl)box.setAttribute('aria-label',lbl);
+    const pspan=ph.querySelector('span'),phColor=pspan.style.color,tmpl=src.querySelector('span');
+    const pop=document.createElement('div');pop.className='sel-pop';pop.setAttribute('role','listbox');
+    src.textContent.split('\n').map(x=>x.trim()).filter(Boolean).forEach(txt=>{
+      const b=document.createElement('button');b.type='button';b.className='sel-op';b.setAttribute('role','option');b.setAttribute('aria-selected','false');
+      const sp=tmpl.cloneNode(false);sp.textContent=txt;b.appendChild(sp);pop.appendChild(b);
+      b.addEventListener('click',e=>{e.stopPropagation();pop.querySelectorAll('.sel-op').forEach(o=>o.setAttribute('aria-selected',o===b));
+        pspan.textContent=txt;pspan.style.color='#192751';box.dataset.value=txt;close(true)});
+    });
+    box.appendChild(pop);
+    const ops=()=>[...pop.querySelectorAll('.sel-op')];
+    const open=()=>{app.querySelectorAll('.sel.open').forEach(o=>o!==box&&o._close());box.classList.add('open');box.setAttribute('aria-expanded','true');
+      const cur=ops().find(o=>o.getAttribute('aria-selected')==='true')||ops()[0];cur&&cur.focus({preventScroll:true})};
+    const close=f=>{box.classList.remove('open');box.setAttribute('aria-expanded','false');if(f)box.focus({preventScroll:true})};
+    box._close=close;
+    box.addEventListener('click',e=>{if(pop.contains(e.target))return;box.classList.contains('open')?close():open()});
+    box.addEventListener('keydown',e=>{
+      const o=ops(),i=o.indexOf(document.activeElement),isOpen=box.classList.contains('open');
+      if(e.key==='Escape'&&isOpen){e.preventDefault();close(true)}
+      else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();if(!isOpen)return open();o[Math.max(0,Math.min(o.length-1,i+(e.key==='ArrowDown'?1:-1)))].focus()}
+      else if((e.key==='Enter'||e.key===' ')&&document.activeElement===box){e.preventDefault();isOpen?close():open()}
+      else if(e.key==='Tab'&&isOpen)close();
+    });
+  });
+}
+document.addEventListener('click',e=>app.querySelectorAll('.sel.open').forEach(b=>{if(!b.contains(e.target))b._close()}));
+function accInit(){
+  // a stack of accordions shares one left edge, width and text indent (the design has them a few units apart)
+  const accs=[...app.querySelectorAll('.acc')];
+  const groups=new Map();accs.forEach(a=>{const p=a.parentElement.closest('.n,.pg');if(!groups.has(p))groups.set(p,[]);groups.get(p).push(a)});
+  for(const g of groups.values()){if(g.length<2)continue;const f=g[0],fh=f.querySelector('.acc-hd');if(!fh)continue;const ix=V(fh,'x');
+    g.forEach(a=>{S(a,'x',V(f,'x'));S(a,'w',V(f,'w'));a.querySelectorAll('.acc-hd,.acc-bd').forEach(e=>S(e,'x',ix))})}
+  app.querySelectorAll('.acc').forEach(p=>{
+    const tg=p.querySelector('.acc-tg'),hd=p.querySelector('.acc-hd');if(!tg||!hd)return;
+    tg.setAttribute('role','button');tg.tabIndex=0;tg.setAttribute('aria-expanded','true');tg.setAttribute('aria-label','Collapse: '+hd.textContent.trim());
+    const flip=()=>{const c=p.classList.toggle('closed');p.classList.add('reopen');tg.setAttribute('aria-expanded',!c);tg.setAttribute('aria-label',(c?'Expand: ':'Collapse: ')+hd.textContent.trim());
+      const sp=tg.querySelector('span')||tg;sp.textContent=c?'+':'–';accLayout()};
+    hd.addEventListener('click',flip);tg.addEventListener('click',flip);
+    // every accordion starts collapsed
+    p.classList.add('closed');tg.setAttribute('aria-expanded','false');tg.setAttribute('aria-label','Expand: '+hd.textContent.trim());(tg.querySelector('span')||tg).textContent='+';
+    tg.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();flip()}});
+  });
+}
+desk.addEventListener('change',()=>{if(desk.matches){grpUndo();pinUndo();pairUndo();statUnpin()}accLayout();pairBuild();try{statPin()}catch(e){console.error('statPin',e)}pinBuild();grpBuild();cardPhoto();imgTop();heroTop();imBottom();try{tidy()}catch(e){console.error('tidy',e)}sponsorStick()});
+addEventListener('hashchange',show);
+Chrome.ready.then(j=>{SITE=j;show()});
+}
+</script>
+</body>
+</html>
