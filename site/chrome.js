@@ -21,7 +21,7 @@
     ['About','who-we-are our-priorities board-of-directors foundation-team change-makers change-makers-in-action'.split(' ')],
     ['Impact',['community-impact','story','annual-reports']],
     ['Giving','ways-to-give individual-giving corporate-giving planned-giving events fundraise childrens-miracle-network cmn-champion-nomination in-kind-gifts shop-for-a-cause more-ways-to-give volunteer'.split(' ')],
-    ['Events',['bay-gala','charity-golf-classic','heart-to-heart','radiothon']],
+    ['Events',['bay-gala','charity-golf-classic','heart-to-heart','radiothon','vintage-and-vine','vintage-and-vine-sip','vintage-and-vine-savor','vintage-and-vine-support','vintage-and-vine-stay']],
     ['Hospitals','sacred-heart-pensacola sacred-heart-bay emerald-coast sacred-heart-gulf studer-family-childrens-hospital cancer-center'.split(' ')]];
   const section = s => { const g = GROUPS.find(([, l]) => l.includes(s)); if (!g) return s; return g[0] === 'Events' ? 'Giving' : g[0] === 'Hospitals' ? 'About' : g[0] === 'Main' ? s : g[0]; };
   const logo = 'img/logo.svg';

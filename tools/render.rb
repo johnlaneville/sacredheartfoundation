@@ -9,7 +9,8 @@
 # scaled by --u = width/2240, so it matches the artboard. Tablet and phone CSS ignore the
 # coordinates and lay the same DOM out as flex/grid flow (see the CSS in site/index.html).
 #
-# Run from anywhere: ruby tools/render.rb
+# Run from anywhere: ruby tools/render.rb <slug> [<slug>...]
+# With no slug it rewrites EVERY page and loses the QA edits made by hand in site/pages since the first export.
 require 'json'
 require 'cgi'
 
@@ -33,7 +34,8 @@ SLUG = {
  '81:920' => 'ways-to-give', '82:61' => 'individual-giving', '82:221' => 'events', '82:553' => 'corporate-giving',
  '82:721' => 'planned-giving', '367:888' => 'shop-for-a-cause', '82:984' => 'in-kind-gifts', '82:1132' => 'more-ways-to-give',
  '82:1599' => 'childrens-miracle-network', '82:1755' => 'cmn-champion-nomination', '82:1870' => 'fundraise', '248:246' => 'volunteer',
- '246:246' => 'radiothon', '246:549' => 'heart-to-heart', '246:893' => 'charity-golf-classic', '338:557' => 'bay-gala',
+ '246:246' => 'radiothon', '246:549' => 'heart-to-heart', '246:893' => 'charity-golf-classic', '338:557' => 'bay-gala', '459:246' => 'vintage-and-vine',
+ '479:246' => 'vintage-and-vine-sip', '482:246' => 'vintage-and-vine-savor', '486:246' => 'vintage-and-vine-support', '490:246' => 'vintage-and-vine-stay',
  '81:1810' => 'sacred-heart-pensacola', '81:1365' => 'sacred-heart-bay', '81:1505' => 'emerald-coast', '81:1652' => 'sacred-heart-gulf',
  '206:246' => 'studer-family-childrens-hospital', '81:1066' => 'cancer-center',
  '82:1289' => 'contact', '82:1423' => 'share-your-story', '247:695' => 'privacy-policy',
@@ -45,7 +47,8 @@ TITLE = {
  'ways-to-give' => 'Ways to Give', 'individual-giving' => 'Individual Giving', 'events' => 'Events', 'corporate-giving' => 'Corporate Giving',
  'planned-giving' => 'Planned Giving', 'shop-for-a-cause' => 'Shop for a Cause', 'in-kind-gifts' => 'In-Kind Gifts & Wish Lists', 'more-ways-to-give' => 'More Ways to Give',
  'childrens-miracle-network' => "Children's Miracle Network", 'cmn-champion-nomination' => 'CMN Champion Nomination', 'fundraise' => 'Fundraise', 'volunteer' => 'Volunteer',
- 'radiothon' => 'Cat Country Cares for Kids Radiothon', 'heart-to-heart' => 'HeART to HeART', 'charity-golf-classic' => 'Charity Golf Classic', 'bay-gala' => 'Bay Gala',
+ 'radiothon' => 'Cat Country Cares for Kids Radiothon', 'heart-to-heart' => 'HeART to HeART', 'charity-golf-classic' => 'Charity Golf Classic', 'bay-gala' => 'Bay Gala', 'vintage-and-vine' => 'Vintage & Vine',
+ 'vintage-and-vine-sip' => 'Vintage & Vine: Sip', 'vintage-and-vine-savor' => 'Vintage & Vine: Savor', 'vintage-and-vine-support' => 'Vintage & Vine: Support', 'vintage-and-vine-stay' => 'Vintage & Vine: Stay',
  'sacred-heart-pensacola' => 'Sacred Heart Pensacola', 'sacred-heart-bay' => 'Sacred Heart Bay', 'emerald-coast' => 'Sacred Heart Emerald Coast', 'sacred-heart-gulf' => 'Sacred Heart Gulf',
  'studer-family-childrens-hospital' => "Studer Family Children's Hospital", 'cancer-center' => 'Sacred Heart Cancer Center',
  'contact' => 'Contact', 'share-your-story' => 'Share Your Story', 'privacy-policy' => 'Privacy Policy',
@@ -66,6 +69,8 @@ LINKS = {
  'become a cmn partner' => '#corporate-giving', 'meet the board' => '#board-of-directors', 'meet the team' => '#foundation-team', 'view reports' => '#annual-reports',
  'areas we serve' => '#sacred-heart-pensacola', 'schedule a drop-off' => '#in-kind-gifts', 'submit request' => 'javascript:void(0)', 'learn about bequests' => '#planned-giving',
  'nominate a child' => '#cmn-champion-nomination', 'shop for a cause »' => '#shop-for-a-cause', 'see the impact' => '#community-impact', 'our stories' => '#community-impact',
+ 'view the schedule' => '#vintage-and-vine-sip', 'meet the vendors' => '#vintage-and-vine-savor', 'see our sponsors' => '#vintage-and-vine-support', 'plan your stay' => '#vintage-and-vine-stay',
+ 'visit pensacola' => 'https://www.visitpensacola.com/places-to-stay/hotels/',
  'start fundraising' => FUNDRAISE, 'create a fundraiser' => FUNDRAISE,
 }
 MENU = {
@@ -91,7 +96,7 @@ OVERRIDES = {
 
 # Anything entirely above this line (page coordinates) is the Figma header; tablet/phone use the site header instead.
 NAV_BOTTOM = 140
-DECOR = /leaf|petal|motif|pattern|decor|swirl|blob|squiggle|underline|wave|scribble|doodle|sparkle|confetti/i
+DECOR = /leaf|petal|motif|pattern|decor|swirl|blob|squiggle|underline|wave(?!rly)|scribble|doodle|sparkle|confetti/i
 
 def r(v) v.to_f.round(1).then { |x| x == x.to_i ? x.to_i : x } end
 def h(s) CGI.escapeHTML(s.to_s) end
@@ -274,7 +279,9 @@ def shade?(n)
   n['nm'] =~ /shade|overlay|gradient|scrim|tint/i || (!f.empty? && kids_of(n).empty? && f.all? { |x| x['g'] || (x['s'] && x['s'].include?('/')) })
 end
 
-def can_contain?(a) a['t'] != 'TEXT' && a['t'] != 'SVG' && a['w'] > 20 && a['h'] > 20 && !shade?(a) end
+# background artwork (a pattern, or any layer turned/mirrored) never adopts what is drawn over it: its opacity and transform would apply to that too
+def backdrop?(a) a['tf'] || (image?(a) && a['nm'] =~ /pattern/i) end
+def can_contain?(a) a['t'] != 'TEXT' && a['t'] != 'SVG' && a['w'] > 20 && a['h'] > 20 && !shade?(a) && !backdrop?(a) end
 
 def bg?(n, cb)
   return false if n['t'] == 'TEXT' || n['t'] == 'SVG' || !(n['k'] || []).empty?
@@ -712,6 +719,7 @@ BLEND_MULTIPLY = %w[276:249 276:258 276:267 276:276 276:285 276:294 276:303 276:
 def deco_css(n)
   s = []
   s << "opacity:#{n['op']}" if n['op']
+  s << "transform:#{n['tf']}" if n['tf'] # layer turned or mirrored in Figma
   s << 'mix-blend-mode:multiply' if BLEND_MULTIPLY.include?(n['id'])
   rd = n['r']
   if rd
@@ -766,7 +774,7 @@ def text_html(n, pb, cls, extra, inlink)
     css += 'text-decoration:line-through;' if dec == 'S'
     css += 'text-transform:' + { 'U' => 'uppercase', 'L' => 'lowercase', 'T' => 'capitalize', 'S' => 'uppercase' }.fetch(cs, 'none') + ';' if cs && cs != 0
     t = h(ch)
-    t = %(<a href="#{h(link)}" target="_blank" rel="noopener">#{t}</a>) if link && link != 0 && !inlink
+    t = %(<a href="#{h(link)}"#{' target="_blank" rel="noopener"' unless link.start_with?('mailto:')}>#{t}</a>) if link && link != 0 && !inlink
     %(<span#{hu ? ' class="u"' : ''} style="#{css}">#{t}</span>)
   end
   if ex
@@ -814,6 +822,7 @@ def node_html(n, pb, role, extra = [], inlink = false)
   cls << 'hr' if role == :hide
   cls << %q(fh) if role == :hide && n[%q(ay)] && bottom(n) <= NAV_BOTTOM # Figma header: replaced by the shared site header
   cls << %q(dec) if n[%q(nm)] =~ DECOR
+  cls.concat(n['cls'].split) if n['cls'] # hooks set by an importer
   return text_html(n, pb, cls, extra, inlink) if n['t'] == 'TEXT'
   return svg_html(n, pb, cls, extra) if n['t'] == 'SVG'
   if n['t'] == 'ICONS'
@@ -1006,6 +1015,8 @@ os = []
 index = []
 P.each do |pid, pg|
   slug = SLUG[pid] or next
+  index << slug
+  next if !ARGV.empty? && !ARGV.include?(slug)
   $z = 0
   root = { 'ax' => 0, 'ay' => 0, 'w' => pg['w'], 'h' => pg['h'], 'z' => 0 }
   fix_footer_logo(pg)
@@ -1018,7 +1029,6 @@ P.each do |pid, pg|
   pbg = '#fff' if pbg.empty?
   top = pad.empty? ? 0 : [pad[0][/[\d.]+/].to_f - 131, 0].max # space below the (desktop-only) Figma header
   File.write("site/pages/#{slug}.html", %(<div class="pg" style="--h:#{r(pg['h'])};--pt:#{r(top)};background:#{pbg}">#{html}</div>))
-  index << slug
 end
 File.write('site/site.json', JSON.generate({ 'pages' => index, 'titles' => TITLE, 'menu' => MENU }))
 total = Dir['site/pages/*.html'].sum { |f| File.size(f) } / 1000

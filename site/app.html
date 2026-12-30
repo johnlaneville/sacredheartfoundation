@@ -474,6 +474,47 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var
 @media (max-width:767px){
   #app:is([data-slug=board-of-directors],[data-slug=change-makers]) .rg>.pcard.pc-center{justify-self:start!important}
 }
+/* Vintage & Vine pages */
+#app[data-slug^=vintage-and-vine] .t:not(.btn .t) a{color:inherit;text-decoration:none}
+#app[data-slug^=vintage-and-vine] .t:not(.btn .t) a:is(:hover,:focus-visible){text-decoration:underline;text-underline-offset:.18em}
+@media (min-width:1280px){
+  #app[data-slug^=vintage-and-vine] .sec:has(>.stk-track){overflow:clip!important} /* lets the sponsors heading follow the scroll */
+  #app[data-slug^=vintage-and-vine] .pg>.sec[style*="--y:131;"]{overflow:visible!important;clip-path:inset(-60px 0 0 0)} /* vine runs up behind the header instead of stopping short of it */
+}
+@media (max-width:560px){ /* four photo cards with buttons too wide for half a phone: one per row */
+  #app[data-slug=vintage-and-vine] .rg.n4:has(a.btn){grid-template-columns:minmax(0,1fr)!important}
+}
+@media (max-width:1279px){ /* schedule and hotel cards: photo and copy fill the card edge to edge, side by side on tablets, photo on top on phones */
+  #app:is([data-slug=vintage-and-vine-sip],[data-slug=vintage-and-vine-stay]) .n.c:has(>:is(.rs,.rg)>.n.c+.img){padding:0!important}
+  #app:is([data-slug=vintage-and-vine-sip],[data-slug=vintage-and-vine-stay]) .n.c:has(>:is(.rs,.rg)>.n.c+.img)>:is(.rs,.rg){display:flex!important;flex-flow:row nowrap!important;align-items:stretch!important;gap:0!important;margin:0!important}
+  #app:is([data-slug=vintage-and-vine-sip],[data-slug=vintage-and-vine-stay]) .n.c:has(>:is(.rs,.rg)>.n.c+.img)>:is(.rs,.rg)>.n.c{flex:1 1 58%!important;width:auto!important;max-width:none!important;min-width:0!important;margin:0!important;padding:32px!important;align-self:center!important}
+  #app:is([data-slug=vintage-and-vine-sip],[data-slug=vintage-and-vine-stay]) .n.c:has(>:is(.rs,.rg)>.n.c+.img)>:is(.rs,.rg)>.img{flex:1 1 42%!important;width:auto!important;max-width:none!important;min-width:0!important;margin:0!important;height:auto!important;min-height:280px;aspect-ratio:auto!important;align-self:stretch!important}
+}
+@media (max-width:1279px){ /* sponsor wall: every tile fills its column, two columns under the presenting sponsors */
+  #app .vvw,#app .vvw .vvl:not(.half),#app .vvw .vvt{width:100%!important;max-width:none!important;margin-left:0!important;margin-right:0!important}
+  #app .vvw .rg:has(>.vvt.half),#app .vvw .rg:has(>.vvl.half){display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;width:100%!important;max-width:none!important;margin-left:0!important;margin-right:0!important}
+  #app .vvw .rg>.vvl.half{width:auto!important;max-width:none!important;margin-left:0!important;margin-right:0!important}
+  #app .vvw>.vvl.half,#app .vvw>.st>.vvl.half{width:calc(50% - 12px)!important;max-width:none!important;margin-left:0!important;margin-right:auto!important;align-self:flex-start!important}
+  #app .vvw>.rgm{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:28px!important}
+  #app .vvw>.vvl>.rg,#app .vvw>.vvl>.st>.rg{margin-top:12px!important}
+  #app .vvw>*+*{margin-top:28px!important}
+  #app[data-slug=vintage-and-vine-sip] .t[data-id="479:284"]{margin-bottom:28px!important}
+  #app[data-slug^=vintage-and-vine] a.btn .t{white-space:nowrap}
+  #app[data-slug=vintage-and-vine-sip] .n.c>.st>a.btn{padding-left:28px!important;padding-right:28px!important;width:auto!important;max-width:100%!important}
+}
+@media (min-width:640px) and (max-width:1279px){ /* three "Explore" cards share one row */
+  #app[data-slug^=vintage-and-vine] .rg.n3:has(a.btn){grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:16px!important}
+  #app[data-slug^=vintage-and-vine] .rg.n3:has(a.btn) .fill-last,#app[data-slug^=vintage-and-vine] .rg.n3:has(a.btn)>*{grid-column:auto!important}
+}
+@media (max-width:560px){
+  #app .vvw .rg:has(>.vvl.half){grid-template-columns:minmax(0,1fr)!important}
+  #app .vvw>.vvl.half,#app .vvw>.st>.vvl.half{width:100%!important}
+}
+@media (max-width:700px){
+  #app:is([data-slug=vintage-and-vine-sip],[data-slug=vintage-and-vine-stay]) .n.c:has(>:is(.rs,.rg)>.n.c+.img)>:is(.rs,.rg){flex-direction:column!important}
+  #app:is([data-slug=vintage-and-vine-sip],[data-slug=vintage-and-vine-stay]) .n.c:has(>:is(.rs,.rg)>.n.c+.img)>:is(.rs,.rg)>.n.c{padding:24px 20px 28px!important;flex:none!important;align-self:stretch!important}
+  #app:is([data-slug=vintage-and-vine-sip],[data-slug=vintage-and-vine-stay]) .n.c:has(>:is(.rs,.rg)>.n.c+.img)>:is(.rs,.rg)>.img{order:-1;flex:none!important;min-height:0;aspect-ratio:620/400!important}
+}
 /* a short last row of cards: the last card widens to close the gap (sponsor logos stay their size, centred) */
 @media (max-width:1279px){
   .rg>.fill-last,.rgm .fill-last{grid-column:span var(--fspan)!important}
@@ -585,7 +626,7 @@ a.hcard{text-decoration:none;color:inherit;cursor:pointer;transition:transform .
 <body>
 <div id="app" aria-live="polite"></div>
 <div id="load">Loading…</div>
-<script src="chrome.js?v=13"></script>
+<script src="chrome.js?v=15"></script>
 <script src="motion-site.js?v=45"></script>
 <script>
 {
@@ -748,6 +789,7 @@ const LIVE={
   fb:'https://www.facebook.com/AscensionSacredHeartFoundation/',ig:'https://www.instagram.com/GiveSacredHeart/',yt:'https://www.youtube.com/@givesacredheart',
   cmIg:'https://www.instagram.com/shfchangemakers',cmFb:'https://www.facebook.com/changemakersboard',
   planned:'https://plannedgiving.givesacredheart.org/',vote:'https://support.givesacredheart.org/campaign/heart-to-heart/c819294',
+  vv:'https://support.givesacredheart.org/event/vintage-and-vine-2027/e875295',
   golfReg:'https://support.givesacredheart.org/event/24th-annual-charity-golf-classic/e827256',
   inkind:'https://calendar.google.com/calendar/u/0/appointments/schedules/AcZssZ1cw8ciFSoM9WdyuDILKTdXQGbgyA1o2dPxORukiTfGrUmCC6c-oISeC-psih0t9KaryxpiIYCE'
 };
@@ -771,11 +813,14 @@ const LINKFIX={
   'charity-golf-classic':[[/^register today$/,LIVE.golfReg],[/^donate to this event$/,'https://support.givesacredheart.org/give/827256#!/donation/checkout'],
     [/^sponsor registration$/,LIVE.golfReg+'/register/new/select-tickets'],[/^sponsorship packet$/,'https://givesacredheart.cdn.prismic.io/givesacredheart/mpXTSkYFvk9eFMp9_SHF_CharityGolfClassic_SponsorshipPacket_11-3-2026.pdf']],
   'bay-gala':[[/^sponsor or donate$/,'https://support.givesacredheart.org/event/the-bay-gala/e721244'],[/^view sponsorship opportunities$/,'https://canva.link/cta4tcg5vrb4kfh']],
+  // tickets and sponsorships open on this page ("coming soon" as of Dec 2026); the donate form is still named Wine on the Water
+  'vintage-and-vine':[[/^purchase (grand tasting )?tickets$/,LIVE.vv],[/^sponsor registration$/,LIVE.vv],[/^donate to this event$/,'https://support.givesacredheart.org/campaign/721208/donate']],
   'radiothon':[[/^sponsor registration$/,LIVE.donate],[/^sponsorship packet$/,'https://givesacredheart.cdn.prismic.io/givesacredheart/ae9_hsBOoF08xVb1_2026RadiothonSponsorshipPacket.pdf']],
   'heart-to-heart':[[/^vote now|^vote for this piece$/,LIVE.vote]],
   'story':[[/back to stories/,'#community-impact'],[/^donate to vote$/,LIVE.donate]],
   'in-kind-gifts':[[/^\d{1,2}$/,LIVE.inkind]]
 };
+for(const s of ['sip','savor','support','stay'])LINKFIX['vintage-and-vine-'+s]=LINKFIX['vintage-and-vine'];
 // buttons that jump down their own page: [button label, text of the heading to land on]
 const SCROLLFIX={events:[[/^explore upcoming events$/,/^vintage & vine$/i]]};
 function linkFix(slug){
@@ -1073,7 +1118,7 @@ function unclip(){
 // some Figma frames are taller than their content: the page ends where its last section (the footer) ends
 function pgFit(){app.querySelectorAll('.pg').forEach(pg=>{const ks=[...pg.children].filter(k=>k.matches('.n'));if(!ks.length)return;const end=Math.max(...ks.map(k=>V(k,'y')+V(k,'h')));if(end>0&&end<V(pg,'h'))S(pg,'h',+end.toFixed(2))})}
 // "Learn More" buttons on event cards go to that event's page (matched by the event title above the button)
-const EVENT_PAGES=[[/Radiothon/i,'radiothon'],[/HeART to HeART/i,'heart-to-heart'],[/Golf Classic/i,'charity-golf-classic'],[/Bay Gala/i,'bay-gala']];
+const EVENT_PAGES=[[/Radiothon/i,'radiothon'],[/HeART to HeART/i,'heart-to-heart'],[/Golf Classic/i,'charity-golf-classic'],[/Bay Gala/i,'bay-gala'],[/Vintage & Vine/i,'vintage-and-vine']];
 function eventLinks(){
   let last='';
   app.querySelectorAll('.pg .t, .pg a.btn').forEach(e=>{
@@ -1761,7 +1806,10 @@ function tidy(){
     const btn=[...sec.querySelectorAll('a.btn')].filter(b=>vis(b)&&!b.closest('.story,.pcard,.grp,.statpin,.ph,form,.form-sub')&&!(b.parentElement&&b.parentElement.querySelector('.ff-box,.field'))&&R(b).top>hr.bottom).sort((a,b)=>R(a).top-R(b).top)[0];
     if(!btn)return;const br=R(btn);
     const L=leaves.filter(e=>e.matches('.t')&&!btn.contains(e)&&R(e).bottom<=br.top+2&&R(e).top>=hr.top).sort((a,b)=>R(b).bottom-R(a).bottom)[0];
-    if(!L)return;const lr=R(L);const cur=br.top-lr.bottom;if(cur>220)return;
+    if(!L)return;
+    // Vintage & Vine: the ticket button sits under the ticket cards, not under the copy inside the last card
+    if(app.dataset.slug==='vintage-and-vine'&&btn.parentElement.matches('.rg.n1'))return;
+    const lr=R(L);const cur=br.top-lr.bottom;if(cur>220)return;
     // nothing else (photo, card) between the copy and the button
     const mid=[...sec.querySelectorAll('.ph,.grp,.statpin,[data-card],.story,input,textarea,select,.ff-box,.rs.rb')].some(e=>vis(e)&&R(e).top<br.top-2&&R(e).bottom>lr.bottom+2);if(mid)return;
     let E=btn;const par=btn.parentElement;if(par&&par!==sec&&[...par.children].filter(k=>k!==btn&&!k.matches('.bgl')&&vis(k)).some(k=>Math.abs(R(k).top-br.top)<8))E=par;
