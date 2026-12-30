@@ -475,6 +475,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var
   #app:is([data-slug=board-of-directors],[data-slug=change-makers]) .rg>.pcard.pc-center{justify-self:start!important}
 }
 /* Vintage & Vine pages */
+#app[data-slug^=vintage-and-vine] [data-leaf]{scale:1!important} /* the large vines and leaves don't grow near the cursor */
 #app[data-slug^=vintage-and-vine] .t:not(.btn .t) a{color:inherit;text-decoration:none}
 #app[data-slug^=vintage-and-vine] .t:not(.btn .t) a:is(:hover,:focus-visible){text-decoration:underline;text-underline-offset:.18em}
 @media (min-width:1280px){
@@ -514,6 +515,36 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var
   #app:is([data-slug=vintage-and-vine-sip],[data-slug=vintage-and-vine-stay]) .n.c:has(>:is(.rs,.rg)>.n.c+.img)>:is(.rs,.rg){flex-direction:column!important}
   #app:is([data-slug=vintage-and-vine-sip],[data-slug=vintage-and-vine-stay]) .n.c:has(>:is(.rs,.rg)>.n.c+.img)>:is(.rs,.rg)>.n.c{padding:24px 20px 28px!important;flex:none!important;align-self:stretch!important}
   #app:is([data-slug=vintage-and-vine-sip],[data-slug=vintage-and-vine-stay]) .n.c:has(>:is(.rs,.rg)>.n.c+.img)>:is(.rs,.rg)>.img{order:-1;flex:none!important;min-height:0;aspect-ratio:620/400!important}
+}
+/* Vintage & Vine on phones: buttons span the column, stacked pairs 12px apart; sponsorship packets above their copy;
+   the 1915 badge section starts as close to the band above it as the other sections do */
+@media (max-width:1279px){ /* a leftover sponsor tile sits at the left, under the first column */
+  #app[data-slug^=vintage-and-vine] :is(.rg,.rgm).lw{justify-content:flex-start!important}
+  #app[data-slug^=vintage-and-vine] .rg.n2>.n.c>.st>.t:has(a[href^=mailto]){margin-right:0!important}
+  #app[data-slug^=vintage-and-vine] .t a[href^=mailto]{white-space:nowrap}
+  #app[data-slug^=vintage-and-vine] .rg.n2:has(>.frz)>.n.c .ri.rn:not(:has(>:not(.btn))){display:grid!important;grid-template-columns:var(--vvpair,minmax(0,max-content))!important;gap:12px!important}
+  #app[data-slug^=vintage-and-vine] .rg.n2:has(>.frz)>.n.c .ri.rn:not(:has(>:not(.btn)))>.btn{width:auto!important;justify-self:stretch!important;margin:0!important}
+  #app[data-slug=vintage-and-vine-sip][data-slug] .pg .n.c>.st>a.btn.pill.n{padding:10px 12px!important;min-height:59px!important;height:59px!important}
+  #app[data-slug=vintage-and-vine-sip][data-slug] .pg .n.c>.st>a.btn.pill.n .t{white-space:nowrap!important}
+  #app[data-slug^=vintage-and-vine] .vvw .vvl .n.t+*{margin-top:10px!important} /* every sponsor heading sits the same distance above its tiles */
+}
+@media (max-width:767px){
+  #app[data-slug=vintage-and-vine] .rg.n2:has(>.frz)>.frz{order:-1}
+  #app[data-slug=vintage-and-vine] .sec>.rs:has(>.imtop>.badge),#app[data-slug=vintage-and-vine] .sec>.rs:has(>.imtop>.ph+.sv){margin-top:-12px!important}
+}
+@media (max-width:560px){
+  #app[data-slug^=vintage-and-vine]{--vvpair:minmax(0,1fr)}
+  /* every button is one line and the same height */
+  #app[data-slug^=vintage-and-vine][data-slug] .pg .n.btn:not(.ftr .btn){height:59px!important;min-height:59px!important;box-sizing:border-box!important}
+  #app[data-slug^=vintage-and-vine][data-slug] .pg .n.btn.pill:not(.ftr .btn){padding-left:12px!important;padding-right:12px!important}
+  #app[data-slug^=vintage-and-vine][data-slug] .pg a.btn.pill:not(.ftr .btn) .t{white-space:nowrap!important}
+  #app[data-slug=vintage-and-vine-sip][data-slug] .pg .n.c>.st>a.btn.pill{margin-top:16px!important}
+  #app[data-slug=vintage-and-vine-sip] .n.c>.st>a.btn.pill .t span{font-size:min(18px,4.6vw)!important}
+  #app[data-slug^=vintage-and-vine][data-slug] .pg .n.btn.pill:not(.ftr .btn){width:100%!important;max-width:none!important;flex-shrink:0!important;align-self:stretch!important;margin-left:0!important;margin-right:0!important}
+  #app[data-slug^=vintage-and-vine] .ri.rn:not(:has(>:not(.btn))){display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:12px!important;width:auto!important}
+  #app[data-slug^=vintage-and-vine] .vvw .rg:has(>.vvl.half){row-gap:28px!important} /* ...and below the tiles before it */
+  #app[data-slug=vintage-and-vine] .rg.n2>.n.c>.n.c+.btn.pill.n{margin-top:16px!important}
+  #app[data-slug^=vintage-and-vine] .n.c:has(>.ri.rn>.btn){margin-right:0!important;width:auto!important;max-width:none!important;align-self:stretch!important}
 }
 /* a short last row of cards: the last card widens to close the gap (sponsor logos stay their size, centred) */
 @media (max-width:1279px){
@@ -620,14 +651,14 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var
 a.hcard{text-decoration:none;color:inherit;cursor:pointer;transition:transform .2s ease,box-shadow .2s ease}a.hcard:hover{transform:translateY(-4px);box-shadow:0 12px 28px rgba(25,39,81,.18)}   /* Ways to Give hospital cards link to their pages */
 </style>
 <link rel="stylesheet" href="chrome.css?v=19">
-<link rel="stylesheet" href="motion-site.css?v=20">
+<link rel="stylesheet" href="motion-site.css?v=26">
 <script>if(/[?&]shot/.test(location.search))document.documentElement.classList.add("shot")</script><style>.shot #bar{display:none}</style>
 </head>
 <body>
 <div id="app" aria-live="polite"></div>
 <div id="load">Loading…</div>
 <script src="chrome.js?v=15"></script>
-<script src="motion-site.js?v=45"></script>
+<script src="motion-site.js?v=53"></script>
 <script>
 {
 const app=document.getElementById('app'),load=document.getElementById('load');
@@ -1808,11 +1839,12 @@ function tidy(){
     const L=leaves.filter(e=>e.matches('.t')&&!btn.contains(e)&&R(e).bottom<=br.top+2&&R(e).top>=hr.top).sort((a,b)=>R(b).bottom-R(a).bottom)[0];
     if(!L)return;
     // Vintage & Vine: the ticket button sits under the ticket cards, not under the copy inside the last card
-    if(app.dataset.slug==='vintage-and-vine'&&btn.parentElement.matches('.rg.n1'))return;
+    if(app.dataset.slug==='vintage-and-vine'&&(btn.parentElement.matches('.rg.n1')||(btn.previousElementSibling&&btn.previousElementSibling.matches('.n.c'))))return;
     const lr=R(L);const cur=br.top-lr.bottom;if(cur>220)return;
     // nothing else (photo, card) between the copy and the button
     const mid=[...sec.querySelectorAll('.ph,.grp,.statpin,[data-card],.story,input,textarea,select,.ff-box,.rs.rb')].some(e=>vis(e)&&R(e).top<br.top-2&&R(e).bottom>lr.bottom+2);if(mid)return;
     let E=btn;const par=btn.parentElement;if(par&&par!==sec&&[...par.children].filter(k=>k!==btn&&!k.matches('.bgl')&&vis(k)).some(k=>Math.abs(R(k).top-br.top)<8))E=par;
+    if(/^vintage-and-vine/.test(app.dataset.slug)&&par.matches('.ri.rn')&&[...par.children].every(k=>k.matches('.btn')))E=par;   // a stacked pair moves together, keeping the gap between its buttons
     if(Math.abs(cur-B)>1)set(E,'margin-top',parseFloat(getComputedStyle(E).marginTop)+B-cur);
     const al=getComputedStyle(L).textAlign;const er=R(E);
     if(al==='center'){const dx=(er.left+er.width/2)-(lr.left+lr.width/2);if(E===btn&&Math.abs(dx)>2&&er.width<lr.width)set(E,'margin-left',parseFloat(getComputedStyle(E).marginLeft)-dx)}

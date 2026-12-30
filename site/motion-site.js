@@ -20,6 +20,8 @@
   const NUM = /^(\D{0,14}?)(\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?)(\D{0,16})$/;
   const isStat = t => V(t, 'fs') >= 28 && NUM.test(t.textContent.trim()) && !/^(19|20)\d\d$/.test(t.textContent.trim().match(/\d[\d,.]*/)[0]);
   const photo = e => /\.(jpe?g|webp)['"]?\)/i.test(e.style.backgroundImage || '') && V(e, 'w') >= 300 && V(e, 'h') >= 200;
+  // Vintage & Vine botanical drawings (PNG vines, leaves, honeysuckle behind a section)
+  const isArt = e => e.matches('.dec') && /\/vv-(grapevine|leafbranch|leafbacking|vine-lines|honeysuckle)\.png/.test(e.style.backgroundImage || '');
   const isLeaf = e => e.matches('.dec') && !(V(e, 'h') < 40 && V(e, 'w') > V(e, 'h') * 4);
   const isDraw = e => (e.matches('.dec') && V(e, 'h') < 40 && V(e, 'w') > V(e, 'h') * 4) ||                  // underlines, squiggles
     (e.matches('.fx') && !e.matches('.bgl') && V(e, 'h') <= 8 && V(e, 'w') >= 20 && V(e, 'w') <= 400);       // eyebrow accent bars
@@ -41,6 +43,10 @@ const isTrace = e => e.matches('.sv') && !e.matches('.dec') && !e.closest('.frz,
   const IDLE = {
     'M18.4375 28.43|M1.4375 14.437': 'b0 e1', 'M22.995 38.708|M4.79065 24.14': 'b0 e1',
     'M6.70688 21.46|M22.995 33.342': 'b1',
+    // Vintage & Vine trust bar: the house's heart beats, the dish cover tips open, a blanket is pulled over the hospital bed
+    'M6.70679 21.46|M22.9951 33.34': 'b1',
+    'M21 5.60156V3.|M7.875 19.6016|M4.375 19.6016|M17.765 24.488|M13.4248 30.99|M8 25.5703L14.': 'dome',
+    'M3.5 7V35|M3.5 14H35C35.|M3.5 29.75H38.|M10.5 14V29.75': 'bed',
     'M13.4375 34.43': 'pin', 'M11.4375 5.937': 'pin', 'M13.4375 3.437': 'pinbase',
     'M1.4375 13.535': 'cal',
     // Change Makers trust bar (its stats are words, not counted numbers, so these two are matched on shape alone)
@@ -62,6 +68,10 @@ const isTrace = e => e.matches('.sv') && !e.matches('.dec') && !e.closest('.frz,
       if (t === 'wave') { wrap(ps.slice(0, 2), 'ib-wave1'); wrap(ps.slice(2), 'ib-wave2'); return; }
       // graduation cap: the tassel swings from where it hangs off the board
       if (t === 'tassel') { ps[2].classList.add('ib-tassel'); return; }
+      // serving platter: the cover (knob + dome) lifts on its left edge, the tray and hand stay put
+      if (t === 'dome') { wrap(ps.slice(0, 2), 'ib-dome'); return; }
+      // hospital bed: the line beside the pillow is the blanket's edge; it slides to the foot, then back up over the bed
+      if (t === 'bed') { wrap([ps[3]], 'ib-hem'); return; }
       if (t === 'cal') {
         const p = ps[0], vb = sv.viewBox.baseVal, k = 24 / Math.max(vb.width, vb.height);
         const g = document.createElementNS(NS, 'g');
@@ -76,6 +86,17 @@ const isTrace = e => e.matches('.sv') && !e.matches('.dec') && !e.closest('.frz,
         if (k[0] === 'b') wrap([ps[+k[1]]], 'ib-beat');
         else if (k[0] === 'e') ps[+k[1]].classList.add('ib-ecg');
       });
+    });
+  }
+  // Vintage & Vine "1915" badge: the lettering (and its two dots) turns slowly and endlessly around the year; the year
+  // and the two flowers stay still. No entrance. Pieces are told apart by their distance from the ring's centre.
+  function badgeSpin(root){
+    root.querySelectorAll('.sv svg').forEach(sv => {
+      const first = sv.querySelector('path'); if (!first || !(first.getAttribute('d') || '').startsWith('M19.8556 102.011') || sv.querySelector('.badge-ring')) return;
+      const ring = [...sv.querySelectorAll('path')].filter(p => { const b = p.getBBox(); return Math.hypot(b.x + b.width / 2 - 118.5, b.y + b.height / 2 - 124.25) > 90; });
+      const g = document.createElementNS('http://www.w3.org/2000/svg', 'g'); g.setAttribute('class', 'badge-ring');
+      first.before(g); ring.forEach(p => g.appendChild(p));
+      sv.closest('.sv').classList.add('badge');
     });
   }
   function splitWords(t){
@@ -192,6 +213,7 @@ const isTrace = e => e.matches('.sv') && !e.matches('.dec') && !e.closest('.frz,
     // groups that reveal as one unit: cards in a grid, buttons, pills, images, texts, icon groups
     const cand = [...root.querySelectorAll('.rg>*, .t, .im, .img:not(.bgl), a.btn, .pill, .ig, .sv:not(.dec)')]
       .filter(e => !e.matches('.fh,.bgl,[data-trace]') && !e.closest('.frz,.fh,.shy'));   // Share Your Story runs its own scroll animation (below)
+    badgeSpin(root);
     const set = new Set(cand);
     let units = cand.filter(e => { for (let p = e.parentElement; p && p !== root; p = p.parentElement) if (set.has(p)) return false; return true; });
     // text appears in place, with no entrance animation (headlines included)
@@ -206,6 +228,11 @@ const isTrace = e => e.matches('.sv') && !e.matches('.dec') && !e.closest('.frz,
     units = units.filter(e => !isPhoto(e));
     // buttons and pills appear in place too
     units = units.filter(e => !e.matches('a.btn, .btn, .pill, .pill-link'));
+    units = units.filter(e => !e.matches('.badge'));   // already turning (badgeSpin)
+    // the logo in the Vintage & Vine page heroes is simply there
+    if (/^vintage-and-vine/.test(document.getElementById('app')?.dataset.slug || ''))
+      units = units.filter(e => ![e, ...e.querySelectorAll('.img')].some(k => /\/vv-logo\./.test(k.style.backgroundImage || '')));
+    units = units.filter(e => !isArt(e) && ![...e.querySelectorAll('.img')].some(isArt));   // drawings only move on hover (below); rising in would show their cut edge
     units.forEach(e => {
       if (e.matches('.t') && isHeadline(e)) { splitWords(e); e.dataset.rise = ''; }
       e.dataset.rv = '';
@@ -263,7 +290,7 @@ const isTrace = e => e.matches('.sv') && !e.matches('.dec') && !e.closest('.frz,
       const m = getComputedStyle(e).backgroundImage.match(/url\(["']?([^"')]+)/); if (!m) return;
       const im = new Image(); im.onload = () => { e._ar = im.naturalWidth / im.naturalHeight; onScroll(); }; im.src = m[1];
     });
-    const leaves = [...root.querySelectorAll('.dec')].filter(e => !e.closest('.fh,.pt-at') && isLeaf(e));
+    const leaves = [...root.querySelectorAll('.dec')].filter(e => !e.closest('.fh,.pt-at') && isLeaf(e) && !isArt(e) && !e.querySelector(':scope>.img.dec[style*="/vv-leaf"]'));
     const rnd = (a, b) => a + Math.random() * (b - a);
     leaves.forEach(e => {
       e.dataset.leaf = '';
@@ -361,6 +388,30 @@ const isTrace = e => e.matches('.sv') && !e.matches('.dec') && !e.closest('.frz,
       cleanup.push(() => { removeEventListener('scroll', shyOn); removeEventListener('resize', shyOn); cancelAnimationFrame(sraf); });
     }
 
+    // Vintage & Vine drawings do the same as the leaves (bob while the cursor is over their section, ease away from it)
+    // but never grow. A drawing and its backing move as one piece. "vine-lines" is cut flat along its top and one side,
+    // so it only ever moves out past those edges, never in, and doesn't tilt.
+    const arts = [...new Set([...root.querySelectorAll('.img.dec')].filter(isArt).map(e => e.parentElement.closest('.dec') || e))];
+    arts.forEach(e => {
+      const cut = /vine-lines/.test(e.style.backgroundImage), flip = /scaleX\(-1\)/.test(e.style.transform), sec = e.closest('.sec');
+      e.classList.add('art'); if (cut) e.classList.add('art-cut');
+      e.style.setProperty('--fd', rnd(9, 12).toFixed(2) + 's');
+      e.style.setProperty('--ax', (cut ? rnd(2.5, 4.5) : rnd(2.5, 4.5) * (Math.random() < .5 ? -1 : 1)).toFixed(1) + 'px');
+      e.style.setProperty('--ay', (cut ? -rnd(4, 6) : rnd(4, 6)).toFixed(1) + 'px');
+      e.style.setProperty('--ar', (cut ? 0 : rnd(.4, .7) * (Math.random() < .5 ? -1 : 1)).toFixed(2) + 'deg');
+      const put = (x, y) => { e.style.setProperty('--lx', x.toFixed(1) + 'px'); e.style.setProperty('--ly', y.toFixed(1) + 'px'); };
+      const leave = () => { sec.classList.remove('art-on'); put(0, 0); };
+      const move = ev => {
+        if (!desk.matches) return; sec.classList.add('art-on');
+        const r = e.getBoundingClientRect(), dx = r.left + r.width / 2 - ev.clientX, dy = r.top + r.height / 2 - ev.clientY, dist = Math.hypot(dx, dy) || 1;
+        const push = Math.max(0, 1 - dist / Math.max(420, r.width)) * 15;
+        let x = dx / dist * push, y = dy / dist * push;
+        if (cut) { y = Math.min(0, y); x = flip ? Math.min(0, x) : Math.max(0, x); }
+        put(x, y);
+      };
+      sec.addEventListener('mousemove', move); sec.addEventListener('mouseleave', leave);
+      cleanup.push(() => { sec.removeEventListener('mousemove', move); sec.removeEventListener('mouseleave', leave); });
+    });
     // leaves bob while the cursor is over their section and move away from it; nearby ones grow a little
     const secs = new Set(leaves.map(e => e.closest('.sec') || e.parentElement));
     secs.forEach(sec => {
